@@ -1,5 +1,6 @@
 import {
   DEPRECATED_MARKERS,
+  GRAPH_ANALYZED_EXTENSIONS,
   RECENT_MODIFICATION_DAYS,
   STALE_GIT_DAYS,
   STALE_NAME_PATTERNS,
@@ -25,6 +26,7 @@ export interface ScoringInput {
   isUncertainDynamicTarget: boolean;
   gitHistory: GitFileHistory | null;
   duplicateGroup: DuplicateGroup | null;
+  duplicateOfPaths: string[];
   deprecatedMarkerFound: string | null;
   fileText: string | null;
 }
@@ -78,30 +80,46 @@ export function scoreCandidate(input: ScoringInput): ScoringOutput {
     });
   }
 
-  if (!input.hasIncomingResolvedEdge) {
+  const isGraphAnalyzedFileType = GRAPH_ANALYZED_EXTENSIONS.has(input.file.extension);
+
+  if (isGraphAnalyzedFileType) {
+    if (!input.hasIncomingResolvedEdge) {
+      evidence.push({
+        source: "import-graph",
+        signal: "no-static-imports-found",
+        direction: "supports-unused",
+        weight: WEIGHTS.noStaticImports,
+      });
+    }
+
+    if (!input.isReachable && !input.isEntryPoint) {
+      evidence.push({
+        source: "import-graph",
+        signal: "not-reachable-from-entry-point",
+        direction: "supports-unused",
+        weight: WEIGHTS.notReachableFromEntryPoint,
+      });
+    }
+
+    if (!input.hasIncomingResolvedEdge && !input.hasIncomingConfigOrConfigOverrideEdge) {
+      evidence.push({
+        source: "reference-scan",
+        signal: "no-non-import-references-found",
+        direction: "supports-unused",
+        weight: WEIGHTS.noNonImportReferences,
+      });
+    }
+  } else {
+    // Orphic doesn't parse this language's imports/references at all (e.g.
+    // Python, Go, SQL, YAML) — silence would look like "no evidence either
+    // way", but the honest statement is stronger: this file's usage was
+    // never actually checked, so it must not be scored as if it were.
     evidence.push({
       source: "import-graph",
-      signal: "no-static-imports-found",
-      direction: "supports-unused",
-      weight: WEIGHTS.noStaticImports,
-    });
-  }
-
-  if (!input.isReachable && !input.isEntryPoint) {
-    evidence.push({
-      source: "import-graph",
-      signal: "not-reachable-from-entry-point",
-      direction: "supports-unused",
-      weight: WEIGHTS.notReachableFromEntryPoint,
-    });
-  }
-
-  if (!input.hasIncomingResolvedEdge && !input.hasIncomingConfigOrConfigOverrideEdge) {
-    evidence.push({
-      source: "reference-scan",
-      signal: "no-non-import-references-found",
-      direction: "supports-unused",
-      weight: WEIGHTS.noNonImportReferences,
+      signal: "file-type-not-analyzed-for-references",
+      direction: "neutral",
+      weight: 0,
+      detail: { extension: input.file.extension || "(no extension)" },
     });
   }
 
@@ -196,6 +214,7 @@ export function scoreCandidate(input: ScoringInput): ScoringOutput {
         groupId: input.duplicateGroup.id,
         similarity: input.duplicateGroup.similarity,
         members: input.duplicateGroup.members,
+        duplicateOf: input.duplicateOfPaths,
       },
     });
   }
@@ -261,7 +280,7 @@ export function scoreCandidate(input: ScoringInput): ScoringOutput {
     category = "generated-stale";
   } else if (input.deprecatedMarkerFound) {
     category = "deprecated";
-  } else if (!input.isReachable && !input.hasIncomingResolvedEdge) {
+  } else if (isGraphAnalyzedFileType && !input.isReachable && !input.hasIncomingResolvedEdge) {
     category = "orphaned";
   } else {
     category = "needs-review";

@@ -326,7 +326,14 @@
             if (e.detail.messages) detail = e.detail.messages.slice(0, 2).join("; ");
             else if (e.detail.marker) detail = `matched "${e.detail.marker}"`;
             else if (e.detail.reason) detail = `reason: ${e.detail.reason}`;
-            else if (e.detail.similarity) detail = `similarity ${(e.detail.similarity * 100).toFixed(1)}%`;
+            else if (e.detail.extension) detail = `Orphic doesn't parse "${e.detail.extension}" files for imports/references — usage was never actually checked.`;
+            else if (e.detail.similarity) {
+              const pct = `similarity ${(e.detail.similarity * 100).toFixed(1)}%`;
+              const of = Array.isArray(e.detail.duplicateOf) && e.detail.duplicateOf.length
+                ? ` — duplicate of ${e.detail.duplicateOf.join(", ")}`
+                : "";
+              detail = pct + of;
+            }
           }
           return `<div class="evidence-item ${e.direction}">
             <span class="mark">${mark}</span>
@@ -408,7 +415,7 @@
       <span>${state.selectedForCleanup.size} file(s) selected for cleanup</span>
       <div style="display:flex;gap:8px;">
         <button class="btn" id="cleanup-clear">Clear</button>
-        <button class="btn btn-danger" id="cleanup-apply">Create Cleanup Branch &amp; Delete</button>
+        <button class="btn btn-danger" id="cleanup-apply">Delete Selected</button>
       </div>`;
     document.getElementById("cleanup-clear").addEventListener("click", () => {
       state.selectedForCleanup.clear();
@@ -424,13 +431,17 @@
       .map((c) => c.file.path);
     if (paths.length === 0) return;
     const confirmed = window.confirm(
-      `This will create a new branch and delete ${paths.length} file(s) on it. Your current branch is never touched. Continue?`
+      `This will delete ${paths.length} file(s). If this folder is a Git repository, the deletion happens on a new branch and your current branch is never touched. Otherwise, Orphic backs up each file first so the deletion can still be undone. Continue?`
     );
     if (!confirmed) return;
 
     try {
       const result = await window.orphic.applyCleanup(state.repoPath, paths);
-      showToast(`Created ${result.branchName}: deleted ${result.deletedFiles.length} file(s). Review and merge manually.`);
+      const undoHint =
+        result.method === "git"
+          ? `Review and merge manually. To undo: switch back to ${result.previousBranch}.`
+          : `To undo: run "orphic restore ${result.branchName}" from a terminal in this folder.`;
+      showToast(`Deleted ${result.deletedFiles.length} file(s). ${undoHint}`);
       state.selectedForCleanup.clear();
       const refreshed = await window.orphic.loadLastResult(state.repoPath);
       if (refreshed) state.result = refreshed;

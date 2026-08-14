@@ -8,9 +8,7 @@ way on Windows, macOS, and Linux.
 WHAT YOU NEED FIRST
 ---------------------
 - Node.js 20 or newer: https://nodejs.org (npm comes bundled with it)
-- Git: https://git-scm.com/downloads
-  (Only required if you want the delete/cleanup feature — scanning
-  and reviewing work without it.)
+- Git: https://git-scm.com/downloads (optional — see below)
 
 STEPS (same on Windows, macOS, and Linux)
 -------------------------------------------
@@ -65,7 +63,13 @@ FIRST-TIME USE (once Orphic is open)
    anywhere.
 3. Review the results: each flagged file shows WHY it was flagged and
    how confident/risky a deletion would be.
-4. If you want to delete anything, select it and click "Create Cleanup
-   Branch & Delete". Orphic never deletes on your current branch — it
-   creates a brand-new Git branch first, so undoing is always just
-   switching back to your original branch.
+4. If you want to delete anything, select it and click "Delete
+   Selected". Orphic never deletes without a way back:
+     - If the folder is a Git repository, the deletion happens on a
+       brand-new branch, and your current branch is never touched —
+       undo is just switching back to it.
+     - If it isn't a Git repository (or Git isn't installed), Orphic
+       backs up each file into ".orphic/backups/" before deleting it.
+       The confirmation message tells you the exact command to undo
+       with — run it from a terminal in this folder:
+         node packages/cli/dist/index.js restore <the-id-shown> .

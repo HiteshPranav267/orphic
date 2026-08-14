@@ -1,5 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { TEST_FILE_PATTERNS } from "../constants";
 import type { EntryPointReason, FileRecord } from "../types";
 import type { AliasMap } from "./resolver";
 
@@ -35,7 +36,16 @@ const FRAMEWORK_CONFIG_FILES = [
   "tailwind.config.ts",
   "jest.config.js",
   "jest.config.ts",
+  "jest.config.mjs",
+  "jest.config.cjs",
   "vitest.config.ts",
+  "vitest.config.js",
+  "vitest.config.mjs",
+  "playwright.config.ts",
+  "playwright.config.js",
+  "playwright.config.mjs",
+  "cypress.config.ts",
+  "cypress.config.js",
   "eslint.config.js",
   "babel.config.js",
   "postcss.config.js",
@@ -179,6 +189,9 @@ export function detectEntryPoints(
   for (const file of files) {
     if (file.extension === ".html") {
       push(file, "html-entry");
+    }
+    if (TEST_FILE_PATTERNS.some((re) => re.test(file.path))) {
+      push(file, "test-runner-config");
     }
   }
 

@@ -10,7 +10,7 @@ It is built on one rule: **"not imported" is never treated as "safe to delete."*
 
 There's no pre-built download — Orphic runs straight from this source repo, the same way on Windows, macOS, and Linux.
 
-Requires [Node.js](https://nodejs.org) 20+ and npm. [Git](https://git-scm.com/downloads) is only needed if you want the **cleanup** feature (it's what makes "delete on a branch" and "undo" possible) — scanning and reviewing work without it.
+Requires [Node.js](https://nodejs.org) 20+ and npm.
 
 ```bash
 git clone https://github.com/HiteshPranav267/Orphic
@@ -42,7 +42,16 @@ Build on the OS you want to target — electron-builder can cross-compile Window
 
 ## What it looks like
 
-Repository scanned → dashboard with a health summary and cleanup-candidate breakdown → a filterable candidate table → click a file to see its full evidence, Git history, and deletion impact (which other files would also become orphaned) → select files and create a cleanup branch, never delete on your current branch.
+Repository scanned → dashboard with a health summary and cleanup-candidate breakdown → a filterable candidate table → click a file to see its full evidence, Git history, and deletion impact (which other files would also become orphaned) → select files and delete, always with an undo path.
+
+### Cleanup's safety net, with or without Git
+
+Cleanup never deletes a file with no way back — which safety net it uses depends on whether the folder is a Git repository:
+
+- **Git repository** — deletion happens on a fresh branch (`orphic/cleanup-<date>`) off your current branch, which is never touched. Undo is `git checkout <your-previous-branch>`.
+- **Not a Git repository** (or Git isn't installed) — Orphic copies every targeted file into `.orphic/backups/<id>/` before deleting it. Undo is `orphic restore <id> <path-to-repo>` (the desktop app shows the exact command in its confirmation toast), which copies the backed-up files back to their original locations.
+
+`.orphic/` (scan cache and backups) is never itself scanned as candidate content.
 
 ## Project layout
 
@@ -85,6 +94,13 @@ Every candidate gets two independent scores, computed from a list of typed evide
 - **Deletion risk** — how dangerous removing it would be (blast radius via transitive impact analysis, whether it's an entry point or referenced by config/build tooling, uncertainty from dynamic imports, recent activity), scored from a *disjoint* evidence pool so a low-confidence-but-high-risk file (like a config referenced only by a build tool) is never confused with a high-confidence-and-low-risk one (like a genuinely dead file).
 
 Files referenced by `package.json`, `tsconfig.json`, lockfiles, framework config files, or resolved entry points are hard-protected and never surfaced as deletion candidates, no matter what the import graph says on its own.
+
+### What counts as a "file" to Orphic
+
+Two things keep the file count and orphan verdicts honest in real-world (often polyglot) repos:
+
+- **Scanning follows Git, not a hardcoded ignore list.** In a Git repo, Orphic enumerates exactly the files `git` would show you (tracked + untracked-but-not-`.gitignore`d) instead of walking the whole filesystem — so a virtualenv, `__pycache__`, build caches, or other gitignored tooling output sitting on disk never inflates the count or shows up as a deletion candidate. (Folders with no `.git` fall back to a plain filesystem walk using a hardcoded ignore list — `node_modules`, `dist`, `build`, etc.)
+- **Import-graph evidence only applies to languages Orphic actually parses** (JS/TS/JSX/TSX, CSS/SCSS/LESS, HTML, JSON). A Python, Go, Ruby, SQL, YAML, or Markdown file gets an explicit `file-type-not-analyzed-for-references` note instead of being scored as if "no imports found" meant something — Orphic never claims a file is unused in a language it never actually checked, and such files can't land in `orphaned` or `high-confidence`.
 
 ## License
 MIT

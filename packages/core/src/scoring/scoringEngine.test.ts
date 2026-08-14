@@ -28,6 +28,7 @@ function baseInput(overrides: Partial<ScoringInput> = {}): ScoringInput {
     isUncertainDynamicTarget: false,
     gitHistory: null,
     duplicateGroup: null,
+    duplicateOfPaths: [],
     deprecatedMarkerFound: null,
     fileText: null,
     ...overrides,
@@ -138,10 +139,46 @@ test("a duplicate group is reported but does not by itself force high confidence
   const result = scoreCandidate(
     baseInput({
       duplicateGroup: { id: "g1", members: ["a", "b"], similarity: 0.97, method: "token-shingle" },
+      duplicateOfPaths: ["src/other-copy.ts"],
     })
   );
   assert.equal(result.category, "possible-duplicate");
-  assert.ok(result.evidence.some((e) => e.signal === "possible-duplicate-of-other-files"));
+  const dupEvidence = result.evidence.find((e) => e.signal === "possible-duplicate-of-other-files");
+  assert.ok(dupEvidence);
+  assert.deepEqual(dupEvidence?.detail?.duplicateOf, ["src/other-copy.ts"]);
+});
+
+test("a language Orphic doesn't parse (e.g. Python) never gets import-graph evidence held against it", () => {
+  const result = scoreCandidate(
+    baseInput({
+      file: makeFile({ path: "backend/app/main.py", extension: ".py" }),
+      isReachable: false,
+      hasIncomingResolvedEdge: false,
+      hasIncomingConfigOrConfigOverrideEdge: false,
+    })
+  );
+
+  assert.ok(!result.evidence.some((e) => e.signal === "no-static-imports-found"));
+  assert.ok(!result.evidence.some((e) => e.signal === "not-reachable-from-entry-point"));
+  assert.ok(!result.evidence.some((e) => e.signal === "no-non-import-references-found"));
+  assert.ok(result.evidence.some((e) => e.signal === "file-type-not-analyzed-for-references"));
+  assert.notEqual(result.category, "orphaned");
+  assert.notEqual(result.category, "high-confidence");
+});
+
+test("a JS file with genuinely no imports/references still gets the normal orphan evidence", () => {
+  const result = scoreCandidate(
+    baseInput({
+      file: makeFile({ path: "src/example.ts", extension: ".ts" }),
+      isReachable: false,
+      hasIncomingResolvedEdge: false,
+      hasIncomingConfigOrConfigOverrideEdge: false,
+    })
+  );
+
+  assert.ok(result.evidence.some((e) => e.signal === "no-static-imports-found"));
+  assert.ok(result.evidence.some((e) => e.signal === "not-reachable-from-entry-point"));
+  assert.equal(result.category, "orphaned");
 });
 
 test("protected/vendor directories are always excluded", () => {

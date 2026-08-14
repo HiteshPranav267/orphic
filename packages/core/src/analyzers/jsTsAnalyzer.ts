@@ -127,10 +127,43 @@ export function extractJsTsReferences(
   return refs;
 }
 
+/**
+ * Pulls out // and /* *\/ comment text, first stripping string/template
+ * literals so words that only appear inside a string (e.g. a test
+ * description like "falls back to legacy localStorage") never get treated
+ * as a comment. Regex-based rather than a full parse, so it's shared across
+ * both JS/TS and CSS/SCSS without needing a per-language grammar.
+ */
+function extractCommentText(sourceText: string): string {
+  const withoutStrings = sourceText.replace(
+    /`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,
+    " "
+  );
+  const comments: string[] = [];
+  const blockCommentRe = /\/\*[\s\S]*?\*\//g;
+  const lineCommentRe = /\/\/.*$/gm;
+  let match: RegExpExecArray | null;
+  while ((match = blockCommentRe.exec(withoutStrings))) comments.push(match[0]);
+  while ((match = lineCommentRe.exec(withoutStrings))) comments.push(match[0]);
+  return comments.join("\n");
+}
+
+/**
+ * Only flags a marker found inside a comment, with word boundaries on both
+ * sides — so "legacy" inside `it("falls back to legacy localStorage", ...)`
+ * (a string, not a comment) or inside an identifier like `LegacyFormatter`
+ * doesn't trip this, but an actual `// deprecated, remove after Q3` note does.
+ */
 export function containsDeprecatedMarker(sourceText: string, markers: string[]): string | null {
-  const lower = sourceText.toLowerCase();
+  const commentText = extractCommentText(sourceText).toLowerCase();
+  if (!commentText) return null;
   for (const marker of markers) {
-    if (lower.includes(marker)) return marker;
+    const escaped = marker.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const boundary = /^[a-z0-9]/i.test(marker) ? "[a-z0-9]" : "";
+    const before = boundary ? `(?<![a-z0-9])` : "";
+    const after = boundary ? `(?![a-z0-9])` : "";
+    const re = new RegExp(`${before}${escaped}${after}`, "i");
+    if (re.test(commentText)) return marker;
   }
   return null;
 }

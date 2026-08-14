@@ -14,6 +14,10 @@ export const GENERATED_DIR_PATTERNS = [
   ".vercel",
   ".output",
   ".parcel-cache",
+  // Orphic's own scan results + cleanup backups — never part of the
+  // repo's actual source, and cleanup backups in particular would
+  // otherwise get rescanned as candidates on every subsequent run.
+  ".orphic",
 ];
 
 export const SOURCE_EXTENSIONS = new Set([
@@ -33,6 +37,23 @@ export const MARKUP_EXTENSIONS = new Set([".html", ".htm"]);
 
 export const JSON_EXTENSIONS = new Set([".json"]);
 
+/**
+ * Extensions the dependency graph actually builds edges for/into (see
+ * graphBuilder.ts). Anything outside this set — Python, Go, Ruby, shell,
+ * SQL migrations, YAML, Markdown, etc. — never gets its imports parsed and
+ * never gets targeted by a resolved edge either, so "no static imports
+ * found" / "not reachable from entry point" would be trivially true of
+ * every such file regardless of whether it's actually used. Scoring must
+ * not treat that structural blind spot as unused evidence — see
+ * scoringEngine.ts's isGraphAnalyzedFileType gate.
+ */
+export const GRAPH_ANALYZED_EXTENSIONS = new Set([
+  ...SOURCE_EXTENSIONS,
+  ...STYLE_EXTENSIONS,
+  ...MARKUP_EXTENSIONS,
+  ...JSON_EXTENSIONS,
+]);
+
 export const ASSET_EXTENSIONS = new Set([
   ".png",
   ".jpg",
@@ -49,6 +70,19 @@ export const ASSET_EXTENSIONS = new Set([
   ".mp3",
   ".pdf",
 ]);
+
+/**
+ * Files matched by these are auto-discovered by a test runner's glob
+ * (Vitest/Jest/Playwright/Cypress) and executed with no static import from
+ * application code — "not reachable from the entry point" is the normal,
+ * expected state for a test file, not a sign it's unused.
+ */
+export const TEST_FILE_PATTERNS: RegExp[] = [
+  /\.(test|spec)\.[cm]?[jt]sx?$/i,
+  /(^|\/)__tests__\//i,
+  /(^|\/)__mocks__\//i,
+  /(^|\/)(tests?|e2e|cypress|playwright)\//i,
+];
 
 export const DEPRECATED_MARKERS = [
   "@deprecated",

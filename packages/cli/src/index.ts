@@ -111,7 +111,7 @@ function cmdClean(repoPath: string, minConfidence: number) {
     console.log(`No candidates at or above ${minConfidence}% confidence with LOW risk.`);
     return;
   }
-  console.log(`About to delete ${toDelete.length} file(s) on a new branch:`);
+  console.log(`About to delete ${toDelete.length} file(s):`);
   for (const c of toDelete) console.log(`  - ${c.file.path} (${fmtPct(c.unusedConfidence)})`);
 
   const branchName = makeCleanupBranchName();
@@ -121,20 +121,30 @@ function cmdClean(repoPath: string, minConfidence: number) {
     filePaths: toDelete.map((c) => c.file.path),
   });
   console.log("");
-  console.log(`Created branch ${cleanupResult.branchName} from ${cleanupResult.previousBranch}`);
+  if (cleanupResult.method === "git") {
+    console.log(`Created branch ${cleanupResult.branchName} from ${cleanupResult.previousBranch}`);
+  } else {
+    console.log(
+      `This folder isn't a Git repository, so Orphic backed up each file instead of using a branch.`
+    );
+  }
   console.log(`Deleted ${cleanupResult.deletedFiles.length} file(s).`);
   if (cleanupResult.missingFiles.length > 0) {
     console.log(`(${cleanupResult.missingFiles.length} file(s) were already missing.)`);
   }
   console.log("");
   console.log(cleanupResult.diffStat);
-  console.log(`Review the branch, then merge it yourself. To undo: orphic restore ${cleanupResult.previousBranch}`);
+  if (cleanupResult.method === "git") {
+    console.log(`Review the branch, then merge it yourself. To undo: orphic restore ${cleanupResult.previousBranch}`);
+  } else {
+    console.log(`To undo: orphic restore ${cleanupResult.branchName}`);
+  }
 }
 
-function cmdRestore(repoPath: string, branchName: string) {
+function cmdRestore(repoPath: string, id: string) {
   const target = path.resolve(repoPath);
-  restoreToBranch(target, branchName);
-  console.log(`Checked out ${branchName}.`);
+  restoreToBranch(target, id);
+  console.log(`Restored using ${id}.`);
 }
 
 function main() {

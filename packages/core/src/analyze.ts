@@ -36,6 +36,7 @@ export function analyzeRepository(options: ScanOptions): AnalysisResult {
   for (const group of duplicateGroups) {
     for (const memberId of group.members) duplicateByFileId.set(memberId, group);
   }
+  const pathByFileId = new Map(files.map((f) => [f.id, f.path]));
 
   const candidates: Candidate[] = [];
   let dependencyEdgeCount = 0;
@@ -85,6 +86,14 @@ export function analyzeRepository(options: ScanOptions): AnalysisResult {
       }
     }
 
+    const duplicateGroup = duplicateByFileId.get(file.id) ?? null;
+    const duplicateOfPaths = duplicateGroup
+      ? duplicateGroup.members
+          .filter((id) => id !== file.id)
+          .map((id) => pathByFileId.get(id))
+          .filter((p): p is string => Boolean(p))
+      : [];
+
     const scoring = scoreCandidate({
       file,
       isReachable: reachable.has(file.id),
@@ -94,7 +103,8 @@ export function analyzeRepository(options: ScanOptions): AnalysisResult {
       entryPointReason: node?.entryPointReason,
       isUncertainDynamicTarget: built.uncertainDynamicTargets.has(file.id),
       gitHistory: lookupGitHistory(gitIndex, file.path),
-      duplicateGroup: duplicateByFileId.get(file.id) ?? null,
+      duplicateGroup,
+      duplicateOfPaths,
       deprecatedMarkerFound,
       fileText,
     });
@@ -103,7 +113,7 @@ export function analyzeRepository(options: ScanOptions): AnalysisResult {
       file,
       evidence: scoring.evidence,
       gitHistory: lookupGitHistory(gitIndex, file.path),
-      duplicateGroup: duplicateByFileId.get(file.id) ?? null,
+      duplicateGroup,
       unusedConfidence: scoring.unusedConfidence,
       deletionRisk: scoring.deletionRisk,
       category: scoring.category,
