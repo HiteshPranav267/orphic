@@ -13,7 +13,7 @@ There's no pre-built download — Orphic runs straight from this source repo, th
 Requires [Node.js](https://nodejs.org) 20+ and npm. [Git](https://git-scm.com/downloads) is only needed if you want the **cleanup** feature (it's what makes "delete on a branch" and "undo" possible) — scanning and reviewing work without it.
 
 ```bash
-git clone <this-repo-url>
+git clone https://github.com/HiteshPranav267/Orphic
 cd orphic
 npm install
 npm run build      # builds core, cli, and desktop
@@ -87,5 +87,4 @@ Every candidate gets two independent scores, computed from a list of typed evide
 Files referenced by `package.json`, `tsconfig.json`, lockfiles, framework config files, or resolved entry points are hard-protected and never surfaced as deletion candidates, no matter what the import graph says on its own.
 
 ## License
-
-TBD.
+MIT
