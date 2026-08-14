@@ -1,73 +1,71 @@
 ORPHIC — Find what your codebase forgot.
 =========================================
 
-You don't need Node.js, npm, or any developer tools to use this app.
-Pick the file that matches your operating system:
+There's no pre-built download for Orphic — you run it straight from
+this source folder. It only takes a few steps, and works the same
+way on Windows, macOS, and Linux.
 
-WINDOWS
-  "Orphic Setup x.x.x.exe"   <- Recommended
-      A normal installer. Double-click it, click through the wizard,
-      and Orphic will appear in your Start Menu and (optionally) on
-      your Desktop, just like any other app. To remove it later, use
-      "Add or Remove Programs" in Windows Settings.
+WHAT YOU NEED FIRST
+---------------------
+- Node.js 20 or newer: https://nodejs.org (npm comes bundled with it)
+- Git: https://git-scm.com/downloads
+  (Only required if you want the delete/cleanup feature — scanning
+  and reviewing work without it.)
 
-  "Orphic x.x.x.exe"
-      A portable version. Double-click to run it directly — nothing
-      gets installed, nothing is written outside the folder you keep
-      this file in. Good for USB drives or a quick one-off look.
+STEPS (same on Windows, macOS, and Linux)
+-------------------------------------------
+1. Open a terminal in this folder (the one this file is in — it
+   should contain "package.json", "apps", and "packages").
 
-MACOS
-  "Orphic-x.x.x.dmg"
-      Open it and drag Orphic into your Applications folder, like
-      any other Mac app. To remove it later, drag it from Applications
-      to the Trash.
+2. Install dependencies:
+     npm install
 
-  "Orphic-x.x.x-mac.zip"
-      A portable version. Unzip it and double-click Orphic.app to run
-      it directly — nothing is installed outside the folder you keep it in.
+3. Build everything:
+     npm run build
 
-LINUX
-  "Orphic-x.x.x.AppImage"
-      A portable version. Make it executable first
-      (chmod +x Orphic-x.x.x.AppImage), then double-click or run it
-      from a terminal — nothing gets installed.
+4. Launch the app:
+     npm run desktop
 
-  "orphic_x.x.x_amd64.deb"
-      A normal installer for Debian/Ubuntu-based systems
-      (sudo apt install ./orphic_x.x.x_amd64.deb, or double-click in
-      a graphical package manager).
+   Orphic will open in its own window. That's it — no installer,
+   nothing written outside this folder except a small ".orphic"
+   cache inside whichever repository you scan.
 
-FIRST-TIME USE
----------------
-1. Open Orphic.
-2. Click "Open Repository" and pick a project folder on your computer.
-3. Click "Scan". Orphic reads the files on disk — nothing is uploaded
-   anywhere.
-4. Review the results: each flagged file shows WHY it was flagged and
-   how confident/risky a deletion would be.
-5. If you want to delete anything, select it and click "Create Cleanup
-   Branch & Delete". Orphic never deletes on your current branch — it
-   creates a brand-new Git branch first, so undoing is always just
-   switching back to your original branch.
+   On Windows, run these commands from PowerShell, not Git Bash —
+   Git Bash's path handling can break Electron's native binary spawn.
 
-ONE THING TO KNOW
--------------------
-Scanning and reviewing files works on any folder. The delete/cleanup
-feature specifically needs Git (https://git-scm.com/downloads) to be
-installed and the folder to already be a Git repository — that's what
-makes the "undo" safety net possible. If Git isn't installed, Orphic
-will tell you plainly instead of crashing.
+WANT A DESKTOP-STYLE APP INSTEAD OF RUNNING FROM THE TERMINAL?
+------------------------------------------------------------------
+You can package a proper installer/app for your own OS instead of
+running "npm run desktop" every time:
 
-None of these builds are signed yet, so your OS will warn you the
-first time you run one:
+  Windows:  npm run dist:win     -> apps/desktop/release/Orphic Setup x.x.x.exe
+  macOS:    npm run dist:mac     -> apps/desktop/release/Orphic-x.x.x.dmg
+  Linux:    npm run dist:linux   -> apps/desktop/release/Orphic-x.x.x.AppImage
+
+Run whichever one matches the machine you're building on (a Mac can't
+produce a Windows exe, and so on). Once built, double-click the
+result like any other app. It isn't code-signed, so your OS will
+warn you the first time you open it:
 
   Windows — a "Windows protected your PC" SmartScreen prompt.
-    Click "More info" -> "Run anyway" to proceed.
+    Click "More info" -> "Run anyway".
 
   macOS — Gatekeeper will say the app "cannot be opened" or is from
     an "unidentified developer". Right-click (or Control-click) the
     app -> "Open" -> "Open" to bypass it once. If it still refuses,
     run: xattr -cr /Applications/Orphic.app
 
-  Linux — most distros will run the AppImage once it's executable
-    (see above) with no extra warning.
+  Linux — AppImage files need the executable bit set first:
+    chmod +x Orphic-*.AppImage
+
+FIRST-TIME USE (once Orphic is open)
+---------------------------------------
+1. Click "Open Repository" and pick a project folder on your computer.
+2. Click "Scan". Orphic reads the files on disk — nothing is uploaded
+   anywhere.
+3. Review the results: each flagged file shows WHY it was flagged and
+   how confident/risky a deletion would be.
+4. If you want to delete anything, select it and click "Create Cleanup
+   Branch & Delete". Orphic never deletes on your current branch — it
+   creates a brand-new Git branch first, so undoing is always just
+   switching back to your original branch.

@@ -6,17 +6,35 @@ Orphic scans a JavaScript/TypeScript repository and finds files that are likely 
 
 It is built on one rule: **"not imported" is never treated as "safe to delete."** Every candidate is backed by multiple independent signals (import/dependency graph, non-import references, Git history, naming/content patterns, duplicate detection), and anything referenced by config, build tooling, or framework convention is protected outright, regardless of how confident the import-graph evidence looks.
 
-## Get the app (no build required)
+## Install & run
 
-Download the latest release for your platform from the [Releases](../../releases) page. You'll find:
+There's no pre-built download — Orphic runs straight from this source repo, the same way on Windows, macOS, and Linux.
 
-- **Windows** — `Orphic Setup x.x.x.exe` (normal installer: Start Menu entry, optional Desktop shortcut, uninstaller — recommended) or `Orphic x.x.x.exe` (portable, no installation).
-- **macOS** — `Orphic-x.x.x.dmg` (drag-to-Applications installer) or `Orphic-x.x.x-mac.zip`.
-- **Linux** — `Orphic-x.x.x.AppImage` (portable, no installation) or `orphic_x.x.x_amd64.deb`.
+Requires [Node.js](https://nodejs.org) 20+ and npm. [Git](https://git-scm.com/downloads) is only needed if you want the **cleanup** feature (it's what makes "delete on a branch" and "undo" possible) — scanning and reviewing work without it.
 
-No Node.js, npm, or Git knowledge is required to use the app. Git is only needed on the machine if you want to use the **cleanup** feature (it's what makes "delete on a branch" and "undo" possible) — scanning and reviewing work without it.
+```bash
+git clone <this-repo-url>
+cd orphic
+npm install
+npm run build      # builds core, cli, and desktop
+npm run desktop     # launches the app
+```
 
-None of these builds are code-signed yet, so the OS will warn on first run:
+On Windows, run these from PowerShell, not Git Bash — Git Bash's path handling can break Electron's native binary spawn.
+
+Orphic opens in its own window. Nothing is installed system-wide or uploaded anywhere; scanning a repo writes only a small `.orphic/` cache inside that repo.
+
+### Packaging a standalone installer (optional)
+
+If you'd rather have a normal installed app instead of running `npm run desktop` each time, package one for your own OS:
+
+```bash
+npm run dist:win     # -> apps/desktop/release/Orphic Setup x.x.x.exe
+npm run dist:mac     # -> apps/desktop/release/Orphic-x.x.x.dmg
+npm run dist:linux   # -> apps/desktop/release/Orphic-x.x.x.AppImage
+```
+
+Build on the OS you want to target — electron-builder can cross-compile Windows and Linux from any host, but macOS `.dmg` packaging needs an actual macOS host (`dist:mac --mac zip` works cross-platform if you just want the unsigned `.zip`). None of these builds are code-signed, so the OS will warn on first run:
 
 - **Windows** — SmartScreen: click **More info → Run anyway**.
 - **macOS** — Gatekeeper will say the app "cannot be opened"; right-click the app → **Open** → **Open** to bypass it once, or run `xattr -cr /Applications/Orphic.app` if it was quarantined.
@@ -47,54 +65,17 @@ design.html        — the original UI design reference the desktop app's
                      renderer was built from.
 ```
 
-## Building from source
+## Using the CLI
 
-Requires Node.js 20+ and npm.
-
-```bash
-npm install
-npm run build          # builds core, cli, and desktop
-npm test                # runs core's test suite (node --test)
-```
-
-Run the CLI directly:
+After `npm install && npm run build` (see [Install & run](#install--run) above):
 
 ```bash
+npm test                                                            # runs core's test suite (node --test)
 node packages/cli/dist/index.js scan <path-to-a-repo>
 node packages/cli/dist/index.js review <path-to-a-repo>
 node packages/cli/dist/index.js clean <path-to-a-repo> --min-confidence=90
 node packages/cli/dist/index.js restore <branch-name> <path-to-a-repo>
 ```
-
-Run the desktop app in dev mode:
-
-```bash
-npm run desktop
-```
-
-Package installers with electron-builder:
-
-```powershell
-# Windows installer + portable exe (run from PowerShell, not Git Bash — Git
-# Bash's path handling breaks electron-builder's native binary spawn on Windows)
-cd apps/desktop
-npx electron-builder --win nsis portable
-```
-
-```bash
-# macOS zip (dmg requires running on an actual macOS host — hdiutil isn't
-# available cross-platform, so `--mac dmg` will fail on Windows/Linux)
-cd apps/desktop
-npx electron-builder --mac zip
-
-# Linux AppImage + deb
-cd apps/desktop
-npx electron-builder --linux AppImage deb
-```
-
-Or from the repo root: `npm run dist:win`, `npm run dist:mac`, `npm run dist:linux`.
-
-Output lands in `apps/desktop/release/`. Electron-builder cross-compiles for Windows and Linux from any host, but macOS `.dmg` packaging (not the unsigned `.zip`) must run on macOS. None of these builds are signed or notarized — see the Gatekeeper/SmartScreen notes above.
 
 ## How scoring works
 
