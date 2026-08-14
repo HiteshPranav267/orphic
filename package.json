@@ -1,0 +1,24 @@
+{
+  "name": "orphic",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Find what your codebase forgot.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=packages/core && npm run build --workspace=packages/cli && npm run build --workspace=apps/desktop",
+    "test": "npm run test --workspace=packages/core",
+    "scan": "npm run build --workspace=packages/core --silent && node packages/cli/dist/index.js",
+    "desktop": "npm run build --workspace=packages/core --silent && npm run build --workspace=apps/desktop --silent && electron apps/desktop/dist/main.js",
+    "dist:win": "npm run build && npm run dist:win --workspace=apps/desktop"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  },
+  "allowScripts": {
+    "electron@32.3.3": true,
+    "electron-winstaller@5.4.0": true
+  }
+}

@@ -1,0 +1,1796 @@
+<!-- Scan Progress -->
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Scan Progress - Orphic</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&amp;family=JetBrains+Mono:wght@400;450&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#29313a",
+                        "secondary-container": "#454950",
+                        "on-secondary-fixed": "#181c22",
+                        "outline-variant": "#494455",
+                        "tertiary-fixed": "#ffdbc7",
+                        "on-tertiary": "#512400",
+                        "primary": "#cdbdff",
+                        "on-tertiary-container": "#fff7f4",
+                        "surface": "#0b141c",
+                        "surface-container-high": "#222b33",
+                        "on-error-container": "#ffdad6",
+                        "on-primary-fixed": "#20005f",
+                        "surface-dim": "#0b141c",
+                        "outline": "#948ea1",
+                        "secondary-fixed-dim": "#c3c6cf",
+                        "tertiary-container": "#b55800",
+                        "surface-container-highest": "#2d363e",
+                        "primary-fixed": "#e8deff",
+                        "on-tertiary-fixed": "#311300",
+                        "on-primary-container": "#fcf6ff",
+                        "secondary": "#c3c6cf",
+                        "surface-variant": "#2d363e",
+                        "on-error": "#690005",
+                        "secondary-fixed": "#dfe2eb",
+                        "surface-bright": "#313a43",
+                        "tertiary": "#ffb688",
+                        "error": "#ffb4ab",
+                        "surface-tint": "#cdbdff",
+                        "inverse-primary": "#6833ea",
+                        "on-background": "#dae3ee",
+                        "on-surface": "#dae3ee",
+                        "background": "#0b141c",
+                        "surface-container-lowest": "#060f16",
+                        "on-primary-fixed-variant": "#4f00d0",
+                        "on-secondary": "#2d3137",
+                        "on-secondary-fixed-variant": "#43474e",
+                        "on-primary": "#370096",
+                        "on-surface-variant": "#cac3d8",
+                        "inverse-surface": "#dae3ee",
+                        "surface-container-low": "#141c24",
+                        "surface-container": "#182028",
+                        "on-tertiary-fixed-variant": "#733600",
+                        "error-container": "#93000a",
+                        "on-secondary-container": "#b5b8c1",
+                        "tertiary-fixed-dim": "#ffb688",
+                        "primary-container": "#7c4dff",
+                        "primary-fixed-dim": "#cdbdff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "xl": "32px",
+                        "sidebar-width": "260px",
+                        "sm": "8px",
+                        "gutter": "16px",
+                        "xs": "4px",
+                        "base": "4px",
+                        "lg": "24px",
+                        "md": "16px"
+                    },
+                    "fontFamily": {
+                        "code-md": ["JetBrains Mono"],
+                        "code-sm": ["JetBrains Mono"],
+                        "headline-md": ["Geist"],
+                        "label-caps": ["Geist"],
+                        "body-sm": ["Geist"],
+                        "display": ["Geist"],
+                        "body-md": ["Geist"]
+                    },
+                    "fontSize": {
+                        "code-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "code-sm": ["11px", { "lineHeight": "16px", "fontWeight": "450" }],
+                        "headline-md": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "label-caps": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+                        "display": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .pulse-dot {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.4; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.1); }
+            100% { opacity: 0.4; transform: scale(0.9); }
+        }
+        .term-line {
+            animation: fadeIn 0.3s ease-out forwards;
+            opacity: 0;
+        }
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased overflow-hidden flex h-screen">
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col items-center justify-center p-xl relative">
+<!-- Decorative background elements -->
+<div class="absolute inset-0 z-0 pointer-events-none" style="background-image: radial-gradient(circle at 50% 50%, rgba(124, 77, 255, 0.05) 0%, transparent 50%);"></div>
+<div class="z-10 w-full max-w-3xl flex flex-col gap-lg">
+<!-- Header -->
+<div class="flex flex-col items-center text-center gap-sm mb-lg">
+<span class="material-symbols-outlined text-primary text-4xl" data-icon="rocket_launch">rocket_launch</span>
+<h1 class="font-display text-display text-on-surface">Analyzing my-project...</h1>
+<p class="font-code-md text-code-md text-on-surface-variant opacity-70">Initializing repository intelligence scan v2.4.0-stable</p>
+</div>
+<!-- Terminal/Progress Card -->
+<div class="bg-surface-container rounded-xl border border-outline-variant p-lg shadow-lg relative overflow-hidden">
+<!-- Status List -->
+<div class="flex flex-col gap-sm font-code-md text-code-md text-on-surface-variant">
+<div class="flex items-center gap-md term-line" style="animation-delay: 0.1s;">
+<span class="material-symbols-outlined text-primary text-lg" data-icon="check_circle">check_circle</span>
+<span>Scanning filesystem</span>
+</div>
+<div class="flex items-center gap-md term-line" style="animation-delay: 0.2s;">
+<span class="material-symbols-outlined text-primary text-lg" data-icon="check_circle">check_circle</span>
+<span>Detecting project structure</span>
+</div>
+<div class="flex items-center gap-md term-line" style="animation-delay: 0.3s;">
+<span class="material-symbols-outlined text-primary text-lg" data-icon="check_circle">check_circle</span>
+<span>Parsing JavaScript / TypeScript</span>
+</div>
+<div class="flex items-center gap-md term-line" style="animation-delay: 0.4s;">
+<span class="material-symbols-outlined text-primary text-lg" data-icon="check_circle">check_circle</span>
+<span>Building dependency graph</span>
+</div>
+<div class="flex items-center gap-md term-line bg-surface-container-high p-sm rounded-md -mx-sm px-sm border border-outline-variant" style="animation-delay: 0.5s;">
+<div class="w-4 h-4 rounded-full bg-primary pulse-dot flex-shrink-0"></div>
+<span class="text-on-surface font-semibold">Analyzing Git history...</span>
+<span class="ml-auto text-on-surface-variant text-code-sm font-code-sm">54%</span>
+</div>
+<div class="flex items-center gap-md term-line opacity-50" style="animation-delay: 0.6s;">
+<span class="material-symbols-outlined text-lg" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+<span>Calculating candidates</span>
+</div>
+<div class="flex items-center gap-md term-line opacity-50" style="animation-delay: 0.7s;">
+<span class="material-symbols-outlined text-lg" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+<span>Running impact analysis</span>
+</div>
+</div>
+<!-- Progress Bar -->
+<div class="mt-lg h-1 w-full bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[54%] transition-all duration-500 ease-out"></div>
+</div>
+</div>
+<!-- Stats Section (Bento Grid Style) -->
+<div class="grid grid-cols-3 gap-md">
+<div class="bg-surface-container rounded-lg border border-outline-variant p-md flex flex-col gap-xs">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest">Files Analyzed</span>
+<div class="flex items-baseline gap-xs">
+<span class="font-code-md text-code-md text-on-surface font-bold text-lg">742</span>
+<span class="font-code-sm text-code-sm text-outline">/ 1,284</span>
+</div>
+</div>
+<div class="bg-surface-container rounded-lg border border-outline-variant p-md flex flex-col gap-xs">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest">Dependencies</span>
+<span class="font-code-md text-code-md text-primary font-bold text-lg">2,981</span>
+</div>
+<div class="bg-surface-container rounded-lg border border-outline-variant p-md flex flex-col gap-xs">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest">References</span>
+<span class="font-code-md text-code-md text-tertiary font-bold text-lg">9,432</span>
+</div>
+</div>
+<div class="flex justify-center mt-md">
+<button class="px-md py-sm rounded border border-outline-variant text-on-surface-variant font-code-sm text-code-sm hover:bg-surface-variant hover:text-on-surface transition-colors flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm" data-icon="stop_circle">stop_circle</span>
+                    Cancel Scan
+                </button>
+</div>
+</div>
+</main>
+</body></html>
+
+<!-- Repository Dashboard -->
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Orphic - Repository Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&amp;family=JetBrains+Mono:wght@100..800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#29313a",
+                        "secondary-container": "#454950",
+                        "on-secondary-fixed": "#181c22",
+                        "outline-variant": "#494455",
+                        "tertiary-fixed": "#ffdbc7",
+                        "on-tertiary": "#512400",
+                        "primary": "#cdbdff",
+                        "on-tertiary-container": "#fff7f4",
+                        "surface": "#0b141c",
+                        "surface-container-high": "#222b33",
+                        "on-error-container": "#ffdad6",
+                        "on-primary-fixed": "#20005f",
+                        "surface-dim": "#0b141c",
+                        "outline": "#948ea1",
+                        "secondary-fixed-dim": "#c3c6cf",
+                        "tertiary-container": "#b55800",
+                        "surface-container-highest": "#2d363e",
+                        "primary-fixed": "#e8deff",
+                        "on-tertiary-fixed": "#311300",
+                        "on-primary-container": "#fcf6ff",
+                        "secondary": "#c3c6cf",
+                        "surface-variant": "#2d363e",
+                        "on-error": "#690005",
+                        "secondary-fixed": "#dfe2eb",
+                        "surface-bright": "#313a43",
+                        "tertiary": "#ffb688",
+                        "error": "#ffb4ab",
+                        "surface-tint": "#cdbdff",
+                        "inverse-primary": "#6833ea",
+                        "on-background": "#dae3ee",
+                        "on-surface": "#dae3ee",
+                        "background": "#0b141c",
+                        "surface-container-lowest": "#060f16",
+                        "on-primary-fixed-variant": "#4f00d0",
+                        "on-secondary": "#2d3137",
+                        "on-secondary-fixed-variant": "#43474e",
+                        "on-primary": "#370096",
+                        "on-surface-variant": "#cac3d8",
+                        "inverse-surface": "#dae3ee",
+                        "surface-container-low": "#141c24",
+                        "surface-container": "#182028",
+                        "on-tertiary-fixed-variant": "#733600",
+                        "error-container": "#93000a",
+                        "on-secondary-container": "#b5b8c1",
+                        "tertiary-fixed-dim": "#ffb688",
+                        "primary-container": "#7c4dff",
+                        "primary-fixed-dim": "#cdbdff",
+                        "green-status": "#2ea043",
+                        "amber-status": "#d29922",
+                        "red-status": "#f85149"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "xl": "32px",
+                        "sidebar-width": "260px",
+                        "sm": "8px",
+                        "gutter": "16px",
+                        "xs": "4px",
+                        "base": "4px",
+                        "lg": "24px",
+                        "md": "16px"
+                    },
+                    "fontFamily": {
+                        "code-md": ["JetBrains Mono", "monospace"],
+                        "code-sm": ["JetBrains Mono", "monospace"],
+                        "headline-md": ["Geist", "sans-serif"],
+                        "label-caps": ["Geist", "sans-serif"],
+                        "body-sm": ["Geist", "sans-serif"],
+                        "display": ["Geist", "sans-serif"],
+                        "body-md": ["Geist", "sans-serif"]
+                    },
+                    "fontSize": {
+                        "code-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "code-sm": ["11px", { "lineHeight": "16px", "fontWeight": "450" }],
+                        "headline-md": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "label-caps": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+                        "display": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: #0D1117; color: #dae3ee; }
+        .border-base { border-color: #30363D; }
+        .bg-surface-level1 { background-color: #161B22; }
+        .bg-surface-level2 { background-color: #21262D; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden antialiased font-body-md selection:bg-primary-container selection:text-white">
+<!-- SideNavBar -->
+<nav class="hidden md:flex flex-col h-full py-lg bg-surface-container dark:bg-surface-container docked fixed left-0 top-0 w-sidebar-width border-r border-outline-variant flat no shadows">
+<!-- Brand Header -->
+<div class="px-md mb-xl flex items-center gap-md">
+<img alt="Orphic System Logo" class="w-8 h-8 rounded-DEFAULT" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBbIG-gADssFPI_fLkFcjwR15fEeb4e6yTPZn8sPEnIlnbyLz9krLpHWvLCIYAE6i84Q0ihdt-FQswxQXIML9R5J4TEjSH2FTReoYwUzYyWtgB2_b5PCTvIxTTZ94PiaCAid18pjpY8d2XNntI2K7vO29EVYuc6wDzxC4gs1Q1uCXP78yZd4BAk4828z7XjFu_aDfjGTBLzpVpcwHFBTl2NsywYOTcyQlEVDPbRLAM6h2N1UodA1cY0"/>
+<div>
+<div class="font-headline-md text-headline-md font-bold text-primary dark:text-primary">Orphic</div>
+<div class="font-code-sm text-code-sm text-on-surface-variant">Repository Intelligence</div>
+</div>
+</div>
+<!-- Navigation Links -->
+<div class="flex flex-col gap-xs px-sm flex-1">
+<a class="flex items-center gap-sm px-md py-sm text-primary bg-secondary-container rounded-xl border-l-2 border-primary font-body-md text-body-md transition-colors duration-200" href="#" style="transform: scale(0.98);">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant font-body-md text-body-md hover:bg-surface-variant transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="person_search">person_search</span>
+                Candidates
+            </a>
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant font-body-md text-body-md hover:bg-surface-variant transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="account_tree">account_tree</span>
+                Dependency Graph
+            </a>
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant font-body-md text-body-md hover:bg-surface-variant transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+                History
+            </a>
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant font-body-md text-body-md hover:bg-surface-variant transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+                Settings
+            </a>
+</div>
+<!-- Footer Meta -->
+<div class="mt-auto px-md pt-md border-t border-outline-variant">
+<div class="flex items-center gap-sm text-on-surface-variant font-code-sm text-code-sm hover:bg-surface-variant transition-colors duration-200 p-sm rounded-DEFAULT cursor-pointer">
+<span class="material-symbols-outlined text-[16px]" data-icon="AccountTree">arrow_left_alt</span>
+<span>Main Branch</span>
+</div>
+<div class="flex items-center gap-sm text-on-surface-variant font-code-sm text-code-sm hover:bg-surface-variant transition-colors duration-200 p-sm rounded-DEFAULT cursor-pointer mt-xs">
+<span class="material-symbols-outlined text-[16px]" data-icon="Commit">find_replace</span>
+<span>v2.4.0-stable</span>
+</div>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="flex-1 ml-sidebar-width flex flex-col h-full overflow-y-auto">
+<!-- TopAppBar -->
+<header class="flex justify-between items-center h-16 px-lg bg-surface dark:bg-surface border-b border-outline-variant flat no shadows sticky top-0 z-10 w-full">
+<div class="flex items-center gap-md">
+<div class="font-headline-md text-headline-md font-semibold text-on-surface">my-project</div>
+<div class="flex items-center gap-xs bg-surface-level1 border border-base rounded-DEFAULT px-sm py-xs text-on-surface-variant font-code-sm text-code-sm">
+<span class="material-symbols-outlined text-[14px]">call_split</span> main
+                </div>
+<span class="text-on-surface-variant font-body-sm text-body-sm ml-sm">Last scanned 2 minutes ago</span>
+</div>
+<div class="flex items-center gap-md">
+<button class="text-on-surface-variant hover:text-on-surface transition-colors p-sm">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-on-surface transition-colors p-sm">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<img alt="User Avatar" class="w-8 h-8 rounded-full border border-base object-cover" data-alt="A minimalist tech avatar for a developer profile. Clean lines, dark futuristic background with subtle geometric patterns. The avatar itself is an abstract glowing wireframe head or a stylized 8-bit character in a cool deep blue and neon purple color scheme, emitting a faint digital glow. High contrast, sharp edges, professional IDE dark mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAb9DDE3b1R3M-TsbCk_CL8lMtCea3tXDyT8nIzrm1O_0lWwAWcOArXMqyxzt4Juht_8P1hNXIUy8JJK3C1-0RMbJzQyCAkZ9fNDzC_ed_Ndlpb6JsdcbuRvO6H2K4EagKogCbJz546m3ioXEAcLKC56M-sS6fq7Lks8qMD2u918L2-AN3GUhqHpnjIjHuPHPyaM1TTj2Yodru0o-gtdXxDEx2BBs2bjsNtrkVZKgRGV03wRn6gnoay"/>
+</div>
+</header>
+<!-- Dashboard Canvas -->
+<div class="p-lg flex-1">
+<div class="max-w-6xl mx-auto space-y-lg">
+<!-- Summary Cards Row -->
+<div class="grid grid-cols-4 gap-md">
+<div class="bg-surface-level1 border border-base rounded-DEFAULT p-md flex flex-col gap-xs">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Files Analyzed</span>
+<span class="font-code-md text-code-md text-on-surface">1,284</span>
+</div>
+<div class="bg-surface-level1 border border-base rounded-DEFAULT p-md flex flex-col gap-xs">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">High Confidence</span>
+<div class="flex items-center gap-sm">
+<span class="font-code-md text-code-md text-green-status">18</span>
+<span class="w-2 h-2 rounded-full bg-green-status opacity-80"></span>
+</div>
+</div>
+<div class="bg-surface-level1 border border-base rounded-DEFAULT p-md flex flex-col gap-xs">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Needs Review</span>
+<div class="flex items-center gap-sm">
+<span class="font-code-md text-code-md text-amber-status">31</span>
+<span class="w-2 h-2 rounded-full bg-amber-status opacity-80"></span>
+</div>
+</div>
+<div class="bg-surface-level1 border border-base rounded-DEFAULT p-md flex flex-col gap-xs">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Probably Required</span>
+<span class="font-code-md text-code-md text-on-surface">1,235</span>
+</div>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-3 gap-md">
+<!-- Left Column: Health & Candidates (span 2) -->
+<div class="col-span-2 flex flex-col gap-md">
+<!-- Repository Health Card -->
+<div class="bg-surface-level1 border border-base rounded-DEFAULT p-lg">
+<div class="flex justify-between items-end mb-md">
+<h2 class="font-headline-md text-headline-md text-on-surface">Repository Health</h2>
+<span class="font-code-md text-code-md text-green-status">96.8% Healthy</span>
+</div>
+<!-- Slim Multi-segment Progress Bar -->
+<div class="w-full h-2 rounded-full bg-surface-level2 border border-base overflow-hidden flex">
+<div class="h-full bg-green-status" style="width: 96.8%"></div>
+<div class="h-full bg-amber-status" style="width: 2.4%"></div>
+<div class="h-full bg-red-status" style="width: 0.8%"></div>
+</div>
+<div class="flex gap-md mt-sm font-code-sm text-code-sm text-on-surface-variant">
+<div class="flex items-center gap-xs"><span class="w-2 h-2 rounded-full bg-green-status"></span> Healthy</div>
+<div class="flex items-center gap-xs"><span class="w-2 h-2 rounded-full bg-amber-status"></span> Caution</div>
+<div class="flex items-center gap-xs"><span class="w-2 h-2 rounded-full bg-red-status"></span> Critical</div>
+</div>
+</div>
+<!-- Potential Cleanup Breakdown -->
+<div class="bg-surface-level1 border border-base rounded-DEFAULT">
+<div class="p-md border-b border-base flex justify-between items-center">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Potential Cleanup Candidates</h3>
+<button class="bg-primary-container text-white px-md py-sm rounded-DEFAULT font-body-sm text-body-sm hover:bg-primary-fixed-variant transition-colors flex items-center gap-xs">
+<span class="material-symbols-outlined text-[16px]">fact_check</span>
+                                    Review Candidates
+                                </button>
+</div>
+<div class="p-0">
+<!-- Data Table Structure -->
+<div class="grid grid-cols-12 gap-sm px-md py-sm border-b border-base font-label-caps text-label-caps text-on-surface-variant bg-surface-level2/50">
+<div class="col-span-8">Category</div>
+<div class="col-span-4 text-right">Count</div>
+</div>
+<div class="flex flex-col">
+<div class="grid grid-cols-12 gap-sm px-md py-sm border-b border-base hover:bg-surface-level2 transition-colors group cursor-pointer">
+<div class="col-span-8 flex items-center gap-sm font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-red-status text-[18px]">delete_outline</span> Unused
+                                        </div>
+<div class="col-span-4 text-right font-code-md text-code-md text-on-surface">18</div>
+</div>
+<div class="grid grid-cols-12 gap-sm px-md py-sm border-b border-base hover:bg-surface-level2 transition-colors group cursor-pointer">
+<div class="col-span-8 flex items-center gap-sm font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-amber-status text-[18px]">link_off</span> Orphaned
+                                        </div>
+<div class="col-span-4 text-right font-code-md text-code-md text-on-surface">9</div>
+</div>
+<div class="grid grid-cols-12 gap-sm px-md py-sm border-b border-base hover:bg-surface-level2 transition-colors group cursor-pointer">
+<div class="col-span-8 flex items-center gap-sm font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">update_disabled</span> Deprecated
+                                        </div>
+<div class="col-span-4 text-right font-code-md text-code-md text-on-surface">7</div>
+</div>
+<div class="grid grid-cols-12 gap-sm px-md py-sm border-b border-base hover:bg-surface-level2 transition-colors group cursor-pointer">
+<div class="col-span-8 flex items-center gap-sm font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">content_copy</span> Duplicates
+                                        </div>
+<div class="col-span-4 text-right font-code-md text-code-md text-on-surface">5</div>
+</div>
+<div class="grid grid-cols-12 gap-sm px-md py-sm hover:bg-surface-level2 transition-colors group cursor-pointer">
+<div class="col-span-8 flex items-center gap-sm font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">hourglass_empty</span> Stale
+                                        </div>
+<div class="col-span-4 text-right font-code-md text-code-md text-on-surface">4</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Scan Log -->
+<div class="col-span-1">
+<div class="bg-[#0D1117] border border-base rounded-DEFAULT h-full flex flex-col font-code-sm text-code-sm text-on-surface-variant">
+<div class="px-md py-sm border-b border-base flex justify-between items-center bg-surface-level1">
+<span class="uppercase tracking-wider font-label-caps text-label-caps">Latest Scan Log</span>
+<span class="material-symbols-outlined text-[16px]">terminal</span>
+</div>
+<div class="p-md flex-1 overflow-y-auto space-y-xs">
+<div class="flex gap-sm">
+<span class="text-green-status">[✓]</span>
+<span>Repository analyzed</span>
+</div>
+<div class="flex gap-sm">
+<span class="text-green-status">[✓]</span>
+<span>1,284 files</span>
+</div>
+<div class="flex gap-sm">
+<span class="text-green-status">[✓]</span>
+<span>3,812 dependencies</span>
+</div>
+<div class="flex gap-sm">
+<span class="text-green-status">[✓]</span>
+<span>14,291 references</span>
+</div>
+<div class="flex gap-sm">
+<span class="text-amber-status">[!]</span>
+<span class="text-amber-status">18 cleanup candidates</span>
+</div>
+<div class="mt-sm pt-sm border-t border-base border-dashed flex gap-sm">
+<span class="text-primary-container">&gt;</span>
+<span class="text-on-surface">Scan completed in 4.8s</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>
+
+<!-- Cleanup Candidates -->
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Orphic - Cleanup Candidates</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "inverse-on-surface": "#29313a",
+                      "secondary-container": "#454950",
+                      "on-secondary-fixed": "#181c22",
+                      "outline-variant": "#494455",
+                      "tertiary-fixed": "#ffdbc7",
+                      "on-tertiary": "#512400",
+                      "primary": "#cdbdff",
+                      "on-tertiary-container": "#fff7f4",
+                      "surface": "#0b141c",
+                      "surface-container-high": "#222b33",
+                      "on-error-container": "#ffdad6",
+                      "on-primary-fixed": "#20005f",
+                      "surface-dim": "#0b141c",
+                      "outline": "#948ea1",
+                      "secondary-fixed-dim": "#c3c6cf",
+                      "tertiary-container": "#b55800",
+                      "surface-container-highest": "#2d363e",
+                      "primary-fixed": "#e8deff",
+                      "on-tertiary-fixed": "#311300",
+                      "on-primary-container": "#fcf6ff",
+                      "secondary": "#c3c6cf",
+                      "surface-variant": "#2d363e",
+                      "on-error": "#690005",
+                      "secondary-fixed": "#dfe2eb",
+                      "surface-bright": "#313a43",
+                      "tertiary": "#ffb688",
+                      "error": "#ffb4ab",
+                      "surface-tint": "#cdbdff",
+                      "inverse-primary": "#6833ea",
+                      "on-background": "#dae3ee",
+                      "on-surface": "#dae3ee",
+                      "background": "#0b141c",
+                      "surface-container-lowest": "#060f16",
+                      "on-primary-fixed-variant": "#4f00d0",
+                      "on-secondary": "#2d3137",
+                      "on-secondary-fixed-variant": "#43474e",
+                      "on-primary": "#370096",
+                      "on-surface-variant": "#cac3d8",
+                      "inverse-surface": "#dae3ee",
+                      "surface-container-low": "#141c24",
+                      "surface-container": "#182028",
+                      "on-tertiary-fixed-variant": "#733600",
+                      "error-container": "#93000a",
+                      "on-secondary-container": "#b5b8c1",
+                      "tertiary-fixed-dim": "#ffb688",
+                      "primary-container": "#7c4dff",
+                      "primary-fixed-dim": "#cdbdff",
+                      "canvas": "#0D1117",
+                      "surface-level-1": "#161B22",
+                      "surface-level-2": "#21262D",
+                      "border-muted": "#30363D"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "xl": "32px",
+                      "sidebar-width": "260px",
+                      "sm": "8px",
+                      "gutter": "16px",
+                      "xs": "4px",
+                      "base": "4px",
+                      "lg": "24px",
+                      "md": "16px"
+              },
+              "fontFamily": {
+                      "code-md": ["JetBrains Mono"],
+                      "code-sm": ["JetBrains Mono"],
+                      "headline-md": ["Geist"],
+                      "label-caps": ["Geist"],
+                      "body-sm": ["Geist"],
+                      "display": ["Geist"],
+                      "body-md": ["Geist"]
+              },
+              "fontSize": {
+                      "code-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+                      "code-sm": ["11px", { "lineHeight": "16px", "fontWeight": "450" }],
+                      "headline-md": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                      "label-caps": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                      "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+                      "display": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                      "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+          font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.filled {
+          font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        /* Custom scrollbar for technical feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0D1117; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #30363D; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #494455; 
+        }
+    </style>
+</head>
+<body class="bg-canvas text-on-surface font-body-md h-screen w-screen overflow-hidden flex selection:bg-primary-container selection:text-on-primary-container">
+<!-- SideNavBar -->
+<nav class="bg-surface-container dark:bg-surface-container docked fixed left-0 top-0 h-full w-sidebar-width border-r border-outline-variant flex flex-col py-lg z-20">
+<div class="px-md mb-xl flex items-center gap-sm">
+<div class="w-8 h-8 rounded bg-primary-container flex items-center justify-center text-on-primary-container font-bold">
+                O
+            </div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary">Orphic</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Repository Intelligence</p>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto px-sm flex flex-col gap-1">
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant transition-colors duration-200 rounded-md group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors" data-icon="dashboard">dashboard</span>
+<span class="font-body-md text-body-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-sm px-md py-sm text-primary bg-secondary-container rounded-md border-l-2 border-primary transition-colors duration-200" href="#">
+<span class="material-symbols-outlined text-[20px] filled" data-icon="person_search">person_search</span>
+<span class="font-body-md text-body-md font-medium">Candidates</span>
+</a>
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant transition-colors duration-200 rounded-md group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors" data-icon="account_tree">account_tree</span>
+<span class="font-body-md text-body-md">Dependency Graph</span>
+</a>
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant transition-colors duration-200 rounded-md group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors" data-icon="history">history</span>
+<span class="font-body-md text-body-md">History</span>
+</a>
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant transition-colors duration-200 rounded-md group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors" data-icon="settings">settings</span>
+<span class="font-body-md text-body-md">Settings</span>
+</a>
+</div>
+<div class="mt-auto px-sm pt-md border-t border-border-muted flex flex-col gap-1">
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant transition-colors duration-200 rounded-md group font-code-sm text-code-sm" href="#">
+<span class="material-symbols-outlined text-[16px]" data-icon="account_tree">account_tree</span>
+<span>Main Branch</span>
+</a>
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant transition-colors duration-200 rounded-md group font-code-sm text-code-sm" href="#">
+<span class="material-symbols-outlined text-[16px]" data-icon="commit">commit</span>
+<span>v2.4.0-stable</span>
+</a>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="ml-sidebar-width flex-1 flex flex-col h-full bg-canvas relative">
+<!-- TopAppBar -->
+<header class="bg-surface dark:bg-surface h-16 border-b border-border-muted flex justify-between items-center px-lg shrink-0 z-10">
+<div class="flex items-center gap-md">
+<span class="font-headline-md text-headline-md font-semibold text-on-surface">Cleanup Candidates</span>
+<span class="px-2 py-0.5 rounded bg-surface-level-2 border border-border-muted font-code-sm text-code-sm text-on-surface-variant">49 files require review</span>
+</div>
+<div class="flex items-center gap-md">
+<button class="flex items-center gap-2 px-3 py-1.5 rounded-md border border-border-muted hover:bg-surface-level-2 hover:text-on-surface text-on-surface-variant transition-colors font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[18px]">radar</span>
+                    Scan Again
+                </button>
+<div class="h-6 w-[1px] bg-border-muted"></div>
+<div class="flex items-center gap-1">
+<button class="p-1.5 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-level-2 transition-colors" title="Filter">
+<span class="material-symbols-outlined text-[20px]">filter_list</span>
+</button>
+<button class="p-1.5 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-level-2 transition-colors" title="Sort">
+<span class="material-symbols-outlined text-[20px]">sort</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Canvas Body -->
+<div class="flex-1 overflow-hidden flex">
+<!-- Table Section -->
+<div class="flex-1 flex flex-col min-w-0 border-r border-border-muted bg-canvas">
+<!-- Filter Tabs -->
+<div class="px-md pt-sm border-b border-border-muted flex gap-lg overflow-x-auto hide-scrollbar bg-surface-level-1">
+<button class="font-body-sm text-body-sm font-medium text-primary border-b-2 border-primary pb-2 px-1 whitespace-nowrap">All</button>
+<button class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface pb-2 px-1 whitespace-nowrap transition-colors">High Confidence</button>
+<button class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface pb-2 px-1 whitespace-nowrap transition-colors">Needs Review</button>
+<button class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface pb-2 px-1 whitespace-nowrap transition-colors flex items-center gap-1">Orphaned <span class="bg-surface-level-2 px-1.5 rounded text-xs">12</span></button>
+<button class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface pb-2 px-1 whitespace-nowrap transition-colors">Deprecated</button>
+<button class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface pb-2 px-1 whitespace-nowrap transition-colors">Duplicates</button>
+<button class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface pb-2 px-1 whitespace-nowrap transition-colors">Stale</button>
+</div>
+<!-- Table Header -->
+<div class="flex items-center px-md py-2 border-b border-border-muted bg-surface-level-1 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">
+<div class="w-10 flex justify-center"><input class="rounded border-border-muted bg-canvas text-primary focus:ring-primary focus:ring-offset-canvas h-3.5 w-3.5" type="checkbox"/></div>
+<div class="flex-1 min-w-[200px]">FILE</div>
+<div class="w-32 hidden lg:block">TYPE</div>
+<div class="w-40">CONFIDENCE</div>
+<div class="w-28 hidden md:block">RISK</div>
+<div class="w-16 flex justify-end">ACTIONS</div>
+</div>
+<!-- Table Body -->
+<div class="flex-1 overflow-y-auto">
+<!-- Row 1 -->
+<div class="flex items-center px-md py-2 border-b border-border-muted/50 hover:bg-surface-level-1 transition-colors group">
+<div class="w-10 flex justify-center">
+<input class="rounded border-border-muted bg-canvas text-primary focus:ring-primary focus:ring-offset-canvas h-3.5 w-3.5" type="checkbox"/>
+</div>
+<div class="flex-1 min-w-[200px] flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">description</span>
+<span class="font-code-md text-code-md text-on-surface truncate">src/oldAuth.ts</span>
+</div>
+<div class="w-32 hidden lg:block">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-code-sm bg-surface-level-2 border border-border-muted text-on-surface-variant">Unused</span>
+</div>
+<div class="w-40 flex items-center gap-2">
+<span class="font-code-sm text-code-sm text-on-surface w-8 text-right">97%</span>
+<div class="flex-1 h-1.5 bg-surface-level-2 rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 97%;"></div>
+</div>
+</div>
+<div class="w-28 hidden md:block">
+<span class="inline-flex items-center gap-1 text-xs font-medium text-tertiary">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> Low
+                            </span>
+</div>
+<div class="w-16 flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-1 text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined text-[16px]">visibility</span></button>
+<button class="p-1 text-on-surface-variant hover:text-error transition-colors"><span class="material-symbols-outlined text-[16px]">delete</span></button>
+</div>
+</div>
+<!-- Row 2 (Active) -->
+<div class="flex items-center px-md py-2 border-b border-border-muted/50 bg-surface-level-1 relative group cursor-pointer">
+<div class="absolute left-0 top-0 bottom-0 w-[2px] bg-primary"></div>
+<div class="w-10 flex justify-center">
+<input checked="" class="rounded border-border-muted bg-canvas text-primary focus:ring-primary focus:ring-offset-canvas h-3.5 w-3.5" type="checkbox"/>
+</div>
+<div class="flex-1 min-w-[200px] flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">code</span>
+<span class="font-code-md text-code-md text-primary font-medium truncate">components/OldNav.tsx</span>
+</div>
+<div class="w-32 hidden lg:block">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-code-sm bg-error/10 border border-error/30 text-error">Orphaned</span>
+</div>
+<div class="w-40 flex items-center gap-2">
+<span class="font-code-sm text-code-sm text-on-surface w-8 text-right">94%</span>
+<div class="flex-1 h-1.5 bg-surface-level-2 rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 94%;"></div>
+</div>
+</div>
+<div class="w-28 hidden md:block">
+<span class="inline-flex items-center gap-1 text-xs font-medium text-tertiary">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> Low
+                            </span>
+</div>
+<div class="w-16 flex justify-end gap-1">
+<button class="p-1 text-primary"><span class="material-symbols-outlined text-[16px]">chevron_right</span></button>
+</div>
+</div>
+<!-- Row 3 -->
+<div class="flex items-center px-md py-2 border-b border-border-muted/50 hover:bg-surface-level-1 transition-colors group cursor-pointer">
+<div class="w-10 flex justify-center">
+<input class="rounded border-border-muted bg-canvas text-primary focus:ring-primary focus:ring-offset-canvas h-3.5 w-3.5" type="checkbox"/>
+</div>
+<div class="flex-1 min-w-[200px] flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">description</span>
+<span class="font-code-md text-code-md text-on-surface truncate">utils/debugLogger.ts</span>
+</div>
+<div class="w-32 hidden lg:block">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-code-sm bg-tertiary/10 border border-tertiary/30 text-tertiary">Deprecated</span>
+</div>
+<div class="w-40 flex items-center gap-2">
+<span class="font-code-sm text-code-sm text-on-surface w-8 text-right">91%</span>
+<div class="flex-1 h-1.5 bg-surface-level-2 rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 91%;"></div>
+</div>
+</div>
+<div class="w-28 hidden md:block">
+<span class="inline-flex items-center gap-1 text-xs font-medium text-tertiary">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> Low
+                            </span>
+</div>
+<div class="w-16 flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-1 text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined text-[16px]">visibility</span></button>
+<button class="p-1 text-on-surface-variant hover:text-error transition-colors"><span class="material-symbols-outlined text-[16px]">delete</span></button>
+</div>
+</div>
+<!-- Row 4 -->
+<div class="flex items-center px-md py-2 border-b border-border-muted/50 hover:bg-surface-level-1 transition-colors group cursor-pointer">
+<div class="w-10 flex justify-center">
+<input class="rounded border-border-muted bg-canvas text-primary focus:ring-primary focus:ring-offset-canvas h-3.5 w-3.5" type="checkbox"/>
+</div>
+<div class="flex-1 min-w-[200px] flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">settings</span>
+<span class="font-code-md text-code-md text-on-surface truncate">config.ts</span>
+</div>
+<div class="w-32 hidden lg:block">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-code-sm bg-surface-level-2 border border-border-muted text-on-surface-variant">Unused</span>
+</div>
+<div class="w-40 flex items-center gap-2">
+<span class="font-code-sm text-code-sm text-on-surface w-8 text-right">76%</span>
+<div class="flex-1 h-1.5 bg-surface-level-2 rounded-full overflow-hidden">
+<div class="h-full bg-outline-variant rounded-full" style="width: 76%;"></div>
+</div>
+</div>
+<div class="w-28 hidden md:block">
+<span class="inline-flex items-center gap-1 text-xs font-medium text-error">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span> High
+                            </span>
+</div>
+<div class="w-16 flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-1 text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined text-[16px]">visibility</span></button>
+<button class="p-1 text-on-surface-variant hover:text-error transition-colors"><span class="material-symbols-outlined text-[16px]">delete</span></button>
+</div>
+</div>
+</div>
+</div>
+<!-- Detail Drawer (Open State) -->
+<aside class="w-[400px] bg-surface-level-1 flex flex-col shrink-0 border-l border-border-muted overflow-hidden relative">
+<!-- Drawer Header -->
+<div class="p-lg pb-md border-b border-border-muted flex justify-between items-start">
+<div class="flex-1 min-w-0 pr-4">
+<div class="flex items-center gap-2 mb-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">folder_open</span>
+<span class="font-code-sm text-code-sm truncate">components/</span>
+</div>
+<h2 class="font-code-md text-code-md font-bold text-on-surface break-all">OldNav.tsx</h2>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface p-1 rounded hover:bg-surface-level-2 transition-colors">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Drawer Content -->
+<div class="flex-1 overflow-y-auto p-lg flex flex-col gap-lg">
+<!-- Badges Row -->
+<div class="flex flex-wrap gap-2">
+<span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-code-sm bg-error/10 border border-error/30 text-error">
+                            ORPHANED
+                        </span>
+<span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-code-sm bg-primary/10 border border-primary/30 text-primary">
+                            94% Unused Confidence
+                        </span>
+<span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-code-sm bg-tertiary/10 border border-tertiary/30 text-tertiary">
+                            LOW Risk
+                        </span>
+</div>
+<!-- Evidence Section -->
+<div class="space-y-4">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider border-b border-border-muted pb-1">Evidence</h3>
+<div class="bg-surface-level-2 rounded-md p-md border border-border-muted">
+<h4 class="font-body-sm text-body-sm font-medium text-on-surface mb-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">account_tree</span>
+                                Dependency Analysis
+                            </h4>
+<div class="grid grid-cols-2 gap-2 text-sm font-code-sm">
+<div class="text-on-surface-variant">Imported by: <span class="text-on-surface">None</span></div>
+<div class="text-on-surface-variant">References: <span class="text-on-surface">None</span></div>
+</div>
+</div>
+<div class="bg-surface-level-2 rounded-md p-md border border-border-muted">
+<h4 class="font-body-sm text-body-sm font-medium text-on-surface mb-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-tertiary">history</span>
+                                Git History
+                            </h4>
+<div class="text-sm font-code-sm">
+<span class="text-on-surface-variant">Last modified:</span> <span class="text-on-surface">14 months ago</span>
+<div class="mt-1 text-on-surface-variant text-xs flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">commit</span> d4f9a2b - Update styles (John Doe)
+                                </div>
+</div>
+</div>
+<div class="bg-surface-level-2 rounded-md p-md border border-border-muted">
+<h4 class="font-body-sm text-body-sm font-medium text-on-surface mb-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-secondary">analytics</span>
+                                Static Analysis
+                            </h4>
+<div class="grid grid-cols-2 gap-2 text-sm font-code-sm">
+<div class="text-on-surface-variant">Exports: <span class="text-on-surface">4</span></div>
+<div class="text-on-surface-variant">Consumers: <span class="text-error font-medium">0</span></div>
+</div>
+</div>
+</div>
+<!-- Checklist Section -->
+<div class="space-y-3 pt-2">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider border-b border-border-muted pb-1">Safety Checklist</h3>
+<div class="flex items-start gap-2 text-on-surface font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[18px] text-primary mt-0.5">check_circle</span>
+<span>No imports found across workspace</span>
+</div>
+<div class="flex items-start gap-2 text-on-surface font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[18px] text-primary mt-0.5">check_circle</span>
+<span>No internal references found</span>
+</div>
+<div class="flex items-start gap-2 text-on-surface font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[18px] text-primary mt-0.5">check_circle</span>
+<span>No recent Git activity (&gt; 1 year)</span>
+</div>
+</div>
+</div>
+<!-- Drawer Action Footer -->
+<div class="p-md border-t border-border-muted bg-surface-level-1 flex justify-end gap-3 mt-auto">
+<button class="px-4 py-2 rounded-md border border-border-muted text-on-surface-variant font-body-md text-body-md hover:bg-surface-level-2 hover:text-on-surface transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                        Keep File
+                    </button>
+<button class="px-4 py-2 rounded-md bg-primary-container text-on-primary-container font-body-md text-body-md font-medium hover:bg-primary-container/90 transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent shadow-sm">
+                        Approve Deletion
+                    </button>
+</div>
+</aside>
+</div>
+</main>
+</body></html>
+
+<!-- Logo -->
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Orphic - Dependency Graph</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&amp;family=JetBrains+Mono:wght@400;450&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#29313a",
+                        "secondary-container": "#454950",
+                        "on-secondary-fixed": "#181c22",
+                        "outline-variant": "#494455",
+                        "tertiary-fixed": "#ffdbc7",
+                        "on-tertiary": "#512400",
+                        "primary": "#cdbdff",
+                        "on-tertiary-container": "#fff7f4",
+                        "surface": "#0b141c",
+                        "surface-container-high": "#222b33",
+                        "on-error-container": "#ffdad6",
+                        "on-primary-fixed": "#20005f",
+                        "surface-dim": "#0b141c",
+                        "outline": "#948ea1",
+                        "secondary-fixed-dim": "#c3c6cf",
+                        "tertiary-container": "#b55800",
+                        "surface-container-highest": "#2d363e",
+                        "primary-fixed": "#e8deff",
+                        "on-tertiary-fixed": "#311300",
+                        "on-primary-container": "#fcf6ff",
+                        "secondary": "#c3c6cf",
+                        "surface-variant": "#2d363e",
+                        "on-error": "#690005",
+                        "secondary-fixed": "#dfe2eb",
+                        "surface-bright": "#313a43",
+                        "tertiary": "#ffb688",
+                        "error": "#ffb4ab",
+                        "surface-tint": "#cdbdff",
+                        "inverse-primary": "#6833ea",
+                        "on-background": "#dae3ee",
+                        "on-surface": "#dae3ee",
+                        "background": "#0b141c",
+                        "surface-container-lowest": "#060f16",
+                        "on-primary-fixed-variant": "#4f00d0",
+                        "on-secondary": "#2d3137",
+                        "on-secondary-fixed-variant": "#43474e",
+                        "on-primary": "#370096",
+                        "on-surface-variant": "#cac3d8",
+                        "inverse-surface": "#dae3ee",
+                        "surface-container-low": "#141c24",
+                        "surface-container": "#182028",
+                        "on-tertiary-fixed-variant": "#733600",
+                        "error-container": "#93000a",
+                        "on-secondary-container": "#b5b8c1",
+                        "tertiary-fixed-dim": "#ffb688",
+                        "primary-container": "#7c4dff",
+                        "primary-fixed-dim": "#cdbdff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "xl": "32px",
+                        "sidebar-width": "260px",
+                        "sm": "8px",
+                        "gutter": "16px",
+                        "xs": "4px",
+                        "base": "4px",
+                        "lg": "24px",
+                        "md": "16px"
+                    },
+                    "fontFamily": {
+                        "code-md": ["JetBrains Mono"],
+                        "code-sm": ["JetBrains Mono"],
+                        "headline-md": ["Geist"],
+                        "label-caps": ["Geist"],
+                        "body-sm": ["Geist"],
+                        "display": ["Geist"],
+                        "body-md": ["Geist"]
+                    },
+                    "fontSize": {
+                        "code-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "code-sm": ["11px", { "lineHeight": "16px", "fontWeight": "450" }],
+                        "headline-md": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "label-caps": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+                        "display": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Geist', sans-serif; background-color: #0D1117; color: #dae3ee; }
+        .node-line { stroke: #30363D; stroke-width: 2; fill: none; }
+    </style>
+</head>
+<body class="h-screen w-full flex overflow-hidden bg-background">
+<!-- SideNavBar -->
+<nav class="docked fixed left-0 top-0 h-full w-sidebar-width bg-surface-container dark:bg-surface-container border-r border-outline-variant flex flex-col py-lg z-20">
+<div class="px-md mb-xl flex items-center gap-sm">
+<img alt="Orphic System Logo" class="w-8 h-8 rounded-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBbIG-gADssFPI_fLkFcjwR15fEeb4e6yTPZn8sPEnIlnbyLz9krLpHWvLCIYAE6i84Q0ihdt-FQswxQXIML9R5J4TEjSH2FTReoYwUzYyWtgB2_b5PCTvIxTTZ94PiaCAid18pjpY8d2XNntI2K7vO29EVYuc6wDzxC4gs1Q1uCXP78yZd4BAk4828z7XjFu_aDfjGTBLzpVpcwHFBTl2NsywYOTcyQlEVDPbRLAM6h2N1UodA1cY0"/>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary">Orphic</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Repository Intelligence</p>
+</div>
+</div>
+<ul class="flex flex-col gap-xs flex-1 px-sm">
+<li>
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-xl transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-body-md text-body-md">Dashboard</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-xl transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="person_search">person_search</span>
+<span class="font-body-md text-body-md">Candidates</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-sm px-md py-sm text-primary bg-secondary-container rounded-xl border-l-2 border-primary transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="account_tree">account_tree</span>
+<span class="font-body-md text-body-md">Dependency Graph</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-xl transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-body-md text-body-md">History</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-xl transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-body-md text-body-md">Settings</span>
+</a>
+</li>
+</ul>
+<div class="mt-auto px-sm flex flex-col gap-xs border-t border-outline-variant pt-sm mx-md">
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-xl transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="AccountTree">account_tree</span>
+<span class="font-body-md text-body-md">Main Branch</span>
+</a>
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-xl transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="Commit">commit</span>
+<span class="font-body-md text-body-md">v2.4.0-stable</span>
+</a>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="ml-sidebar-width flex-1 relative h-full flex flex-col bg-[#0D1117]">
+<!-- TopAppBar (Simulated minimal top controls) -->
+<header class="absolute top-0 left-0 w-full h-16 flex justify-between items-center px-lg z-10 pointer-events-none">
+<div class="pointer-events-auto">
+<h2 class="font-headline-md text-headline-md font-semibold text-on-surface">Dependency Graph</h2>
+</div>
+<div class="flex items-center gap-md pointer-events-auto">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]" data-icon="search">search</span>
+<input class="bg-surface border border-outline-variant rounded-lg pl-10 pr-4 py-1.5 text-body-sm font-code-md text-on-surface focus:border-primary focus:ring-0 w-64 placeholder-on-surface-variant" placeholder="Search files..." type="text"/>
+</div>
+</div>
+</header>
+<!-- Graph Visualization Area -->
+<div class="flex-1 relative overflow-hidden w-full h-full cursor-grab active:cursor-grabbing" id="graph-container">
+<!-- Grid Background Pattern -->
+<svg class="absolute inset-0 w-full h-full opacity-10 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="40" id="grid" patternunits="userSpaceOnUse" width="40">
+<path d="M 40 0 L 0 0 0 40" fill="none" stroke="#dae3ee" stroke-width="0.5"></path>
+</pattern>
+</defs>
+<rect fill="url(#grid)" height="100%" width="100%"></rect>
+</svg>
+<!-- SVG Graph -->
+<svg class="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
+<!-- Links -->
+<path class="node-line" d="M 400 300 Q 500 250 600 200"></path>
+<path class="node-line" d="M 400 300 Q 500 400 600 450"></path>
+</svg>
+<!-- Nodes (HTML Overlays for better typography/interactivity) -->
+<!-- App.tsx -->
+<div class="absolute left-[400px] top-[300px] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-2 group cursor-pointer z-10">
+<div class="w-12 h-12 rounded-full bg-surface border border-outline-variant flex items-center justify-center shadow-lg group-hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="code">code</span>
+</div>
+<span class="font-code-sm text-code-sm text-on-surface bg-surface-container px-2 py-0.5 rounded border border-outline-variant">App.tsx</span>
+</div>
+<!-- Navbar.tsx -->
+<div class="absolute left-[600px] top-[200px] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-2 group cursor-pointer z-10">
+<div class="w-10 h-10 rounded-full bg-surface border border-outline-variant flex items-center justify-center shadow-lg group-hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]" data-icon="widgets">widgets</span>
+</div>
+<span class="font-code-sm text-code-sm text-on-surface bg-surface-container px-2 py-0.5 rounded border border-outline-variant">Navbar.tsx</span>
+</div>
+<!-- Home.tsx -->
+<div class="absolute left-[600px] top-[450px] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-2 group cursor-pointer z-10">
+<div class="w-10 h-10 rounded-full bg-surface border border-outline-variant flex items-center justify-center shadow-lg group-hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]" data-icon="home">home</span>
+</div>
+<span class="font-code-sm text-code-sm text-on-surface bg-surface-container px-2 py-0.5 rounded border border-outline-variant">Home.tsx</span>
+</div>
+<!-- OldNavbar.tsx (Isolated & Selected) -->
+<div class="absolute left-[800px] top-[100px] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-2 group cursor-pointer z-20">
+<div class="w-12 h-12 rounded-full bg-[#161B22] border-2 border-primary-container flex items-center justify-center shadow-[0_0_15px_rgba(124,77,255,0.3)] ring-4 ring-primary-container/20">
+<span class="material-symbols-outlined text-primary-container" data-icon="warning">warning</span>
+</div>
+<div class="flex flex-col items-center gap-1">
+<span class="font-code-sm text-code-sm text-primary-fixed-dim bg-[#21262D] px-2 py-0.5 rounded border border-primary-container">OldNavbar.tsx</span>
+<span class="font-label-caps text-label-caps text-error bg-error-container/20 px-1.5 py-px rounded text-[9px]">DISCONNECTED</span>
+</div>
+</div>
+</div>
+<!-- Floating Control Overlay -->
+<div class="absolute bottom-lg right-lg flex gap-md z-20">
+<!-- Legend -->
+<div class="bg-[#161B22] border border-[#30363D] rounded-lg p-sm shadow-xl flex flex-col gap-xs backdrop-blur-sm bg-opacity-90">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full border border-outline-variant bg-surface"></div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Connected</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full border border-tertiary-container bg-tertiary-container/20"></div>
+<span class="font-body-sm text-body-sm text-tertiary-fixed-dim">Candidate</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full border-2 border-primary-container bg-[#161B22]"></div>
+<span class="font-body-sm text-body-sm text-primary-fixed-dim">Selected</span>
+</div>
+</div>
+<!-- Actions -->
+<div class="bg-[#161B22] border border-[#30363D] rounded-lg flex shadow-xl overflow-hidden backdrop-blur-sm bg-opacity-90">
+<button class="px-md py-sm border-r border-[#30363D] font-label-caps text-label-caps text-on-surface hover:bg-[#21262D] transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]" data-icon="visibility_off">visibility_off</span>
+                    SHOW ORPHANS
+                </button>
+<button class="px-md py-sm font-label-caps text-label-caps text-on-surface hover:bg-[#21262D] transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]" data-icon="account_tree">account_tree</span>
+                    SHOW DEPS
+                </button>
+</div>
+<!-- Zoom Controls -->
+<div class="bg-[#161B22] border border-[#30363D] rounded-lg flex flex-col shadow-xl overflow-hidden backdrop-blur-sm bg-opacity-90">
+<button class="p-2 border-b border-[#30363D] text-on-surface hover:bg-[#21262D] transition-colors" title="Zoom In">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+</button>
+<button class="p-2 border-b border-[#30363D] text-on-surface hover:bg-[#21262D] transition-colors" title="Zoom Out">
+<span class="material-symbols-outlined" data-icon="remove">remove</span>
+</button>
+<button class="p-2 text-on-surface hover:bg-[#21262D] transition-colors" title="Fit to Screen">
+<span class="material-symbols-outlined" data-icon="fit_screen">fit_screen</span>
+</button>
+</div>
+</div>
+</main>
+<script>
+        // Simple drag interaction script for visual flair
+        const container = document.getElementById('graph-container');
+        let isDown = false;
+        let startX;
+        let startY;
+        let scrollLeft;
+        let scrollTop;
+
+        container.addEventListener('mousedown', (e) => {
+            isDown = true;
+            container.classList.add('active:cursor-grabbing');
+            startX = e.pageX - container.offsetLeft;
+            startY = e.pageY - container.offsetTop;
+            scrollLeft = container.scrollLeft;
+            scrollTop = container.scrollTop;
+        });
+        container.addEventListener('mouseleave', () => {
+            isDown = false;
+            container.classList.remove('active:cursor-grabbing');
+        });
+        container.addEventListener('mouseup', () => {
+            isDown = false;
+            container.classList.remove('active:cursor-grabbing');
+        });
+        container.addEventListener('mousemove', (e) => {
+            if (!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - container.offsetLeft;
+            const y = e.pageY - container.offsetTop;
+            const walkX = (x - startX) * 1.5;
+            const walkY = (y - startY) * 1.5;
+            container.scrollLeft = scrollLeft - walkX;
+            container.scrollTop = scrollTop - walkY;
+        });
+    </script>
+</body></html>
+
+<!-- Dependency Graph -->
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Review Cleanup - Orphic</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&amp;family=JetBrains+Mono:wght@400;450&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Theme Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "inverse-on-surface": "#29313a",
+                    "secondary-container": "#454950",
+                    "on-secondary-fixed": "#181c22",
+                    "outline-variant": "#494455",
+                    "tertiary-fixed": "#ffdbc7",
+                    "on-tertiary": "#512400",
+                    "primary": "#cdbdff",
+                    "on-tertiary-container": "#fff7f4",
+                    "surface": "#0b141c",
+                    "surface-container-high": "#222b33",
+                    "on-error-container": "#ffdad6",
+                    "on-primary-fixed": "#20005f",
+                    "surface-dim": "#0b141c",
+                    "outline": "#948ea1",
+                    "secondary-fixed-dim": "#c3c6cf",
+                    "tertiary-container": "#b55800",
+                    "surface-container-highest": "#2d363e",
+                    "primary-fixed": "#e8deff",
+                    "on-tertiary-fixed": "#311300",
+                    "on-primary-container": "#fcf6ff",
+                    "secondary": "#c3c6cf",
+                    "surface-variant": "#2d363e",
+                    "on-error": "#690005",
+                    "secondary-fixed": "#dfe2eb",
+                    "surface-bright": "#313a43",
+                    "tertiary": "#ffb688",
+                    "error": "#ffb4ab",
+                    "surface-tint": "#cdbdff",
+                    "inverse-primary": "#6833ea",
+                    "on-background": "#dae3ee",
+                    "on-surface": "#dae3ee",
+                    "background": "#0b141c",
+                    "surface-container-lowest": "#060f16",
+                    "on-primary-fixed-variant": "#4f00d0",
+                    "on-secondary": "#2d3137",
+                    "on-secondary-fixed-variant": "#43474e",
+                    "on-primary": "#370096",
+                    "on-surface-variant": "#cac3d8",
+                    "inverse-surface": "#dae3ee",
+                    "surface-container-low": "#141c24",
+                    "surface-container": "#182028",
+                    "on-tertiary-fixed-variant": "#733600",
+                    "error-container": "#93000a",
+                    "on-secondary-container": "#b5b8c1",
+                    "tertiary-fixed-dim": "#ffb688",
+                    "primary-container": "#7c4dff",
+                    "primary-fixed-dim": "#cdbdff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "xl": "32px",
+                    "sidebar-width": "260px",
+                    "sm": "8px",
+                    "gutter": "16px",
+                    "xs": "4px",
+                    "base": "4px",
+                    "lg": "24px",
+                    "md": "16px"
+            },
+            "fontFamily": {
+                    "code-md": ["JetBrains Mono"],
+                    "code-sm": ["JetBrains Mono"],
+                    "headline-md": ["Geist"],
+                    "label-caps": ["Geist"],
+                    "body-sm": ["Geist"],
+                    "display": ["Geist"],
+                    "body-md": ["Geist"]
+            },
+            "fontSize": {
+                    "code-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+                    "code-sm": ["11px", { "lineHeight": "16px", "fontWeight": "450" }],
+                    "headline-md": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                    "label-caps": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                    "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+                    "display": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                    "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        body {
+            background-color: #0b141c; /* Fallback */
+        }
+        .file-tree-item:hover {
+            background-color: #161B22; /* from style guidelines */
+        }
+        .file-tree-active {
+            border-left: 2px solid #7c4dff;
+            background-color: #161B22;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased h-screen overflow-hidden flex">
+<!-- Shared Component: SideNavBar -->
+<aside class="bg-surface-container dark:bg-surface-container docked fixed left-0 top-0 h-full w-sidebar-width border-r border-outline-variant flex flex-col h-full py-lg z-20">
+<!-- Brand Header -->
+<div class="px-lg pb-md mb-md border-b border-outline-variant flex items-center gap-md">
+<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary-container text-[20px]" style="font-variation-settings: 'FILL' 1;">dataset</span>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary">Orphic</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Repository Intelligence</p>
+</div>
+</div>
+<!-- Navigation Tabs -->
+<nav class="flex-1 px-sm space-y-xs overflow-y-auto">
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant transition-colors duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+                Dashboard
+            </a>
+<!-- Active Tab: Candidates (Closest match for Review Cleanup) -->
+<a class="flex items-center gap-sm px-md py-sm text-primary bg-secondary-container rounded-xl border-l-2 border-primary transition-colors duration-200" href="#" style="transform: scale(0.98);">
+<span class="material-symbols-outlined text-[20px]">person_search</span>
+                Candidates
+            </a>
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant transition-colors duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined text-[20px]">account_tree</span>
+                Dependency Graph
+            </a>
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant transition-colors duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined text-[20px]">history</span>
+                History
+            </a>
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant transition-colors duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+                Settings
+            </a>
+</nav>
+<!-- Footer Branch Selector -->
+<div class="mt-auto px-sm pt-md border-t border-outline-variant">
+<div class="px-md py-xs">
+<p class="font-label-caps text-label-caps text-outline uppercase tracking-wider mb-xs">Current Context</p>
+</div>
+<button class="w-full flex items-center justify-between px-md py-sm text-on-surface-variant hover:bg-surface-variant transition-colors duration-200 rounded-lg font-code-sm text-code-sm">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-[18px]">account_tree</span>
+                    Main Branch
+                </div>
+<span class="material-symbols-outlined text-[16px]">unfold_more</span>
+</button>
+<button class="w-full flex items-center justify-between px-md py-sm text-on-surface-variant hover:bg-surface-variant transition-colors duration-200 rounded-lg font-code-sm text-code-sm">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-[18px]">commit</span>
+                    v2.4.0-stable
+                </div>
+</button>
+</div>
+</aside>
+<!-- Main Content Area -->
+<div class="flex-1 flex flex-col ml-sidebar-width h-full w-full relative">
+<!-- Shared Component: TopAppBar -->
+<header class="bg-surface dark:bg-surface flex justify-between items-center h-16 px-lg border-b border-outline-variant w-full shrink-0 z-10">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-outline">folder_delete</span>
+<div class="flex items-center gap-xs font-code-sm text-code-sm text-on-surface-variant">
+<span>orphic-repo</span>
+<span>/</span>
+<span class="text-on-surface">cleanup-candidates</span>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="text-on-surface-variant hover:text-on-surface transition-colors p-xs rounded-lg hover:bg-surface-variant">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-on-surface transition-colors p-xs rounded-lg hover:bg-surface-variant">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-secondary-container border border-outline-variant overflow-hidden ml-xs">
+<img alt="User Avatar" class="w-full h-full object-cover" data-alt="A small, professional user avatar portrait of an engineer in a minimalist modern office setting with cool, high-tech lighting. Deep blacks and pristine whites with subtle neon accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB57JMQ-KOvD1lDzzfQZwYnnsjM3Lpw5bFigLuiHYM5LeAN2g7fN2oarCFGhGzK8yhrwn2ihRQTFUb7eVouSiyoKYDH23FiIDdp96Zcq0ymkpdM8azO2qrhRy5vcnqug5qULcEBZude0z5e_Xg2-J0wPzK0GXxQeS3iDfSgZyU0OZUhMk17f9p6jAOmcLd7QH_6muhGHFaP9tzLr3FxqWLLNEpPQeCECw36jJrjVK_znx8-nr3wTjz5"/>
+</div>
+</div>
+</header>
+<!-- Canvas / Dashboard Content -->
+<main class="flex-1 overflow-y-auto p-lg bg-background">
+<!-- Page Header -->
+<div class="mb-lg">
+<h2 class="font-display text-display text-on-surface mb-xs">Review Cleanup</h2>
+<p class="font-code-md text-code-md text-on-surface-variant">12 files selected</p>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-md">
+<!-- Left Column: File Tree & Summary -->
+<div class="xl:col-span-2 flex flex-col gap-md">
+<!-- Summary Stats Panel -->
+<div class="grid grid-cols-4 gap-sm">
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-md flex flex-col justify-center">
+<span class="font-label-caps text-label-caps text-outline uppercase">Total Files</span>
+<span class="font-headline-md text-headline-md text-on-surface mt-xs font-code-md">12</span>
+</div>
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-md flex flex-col justify-center">
+<span class="font-label-caps text-label-caps text-outline uppercase">Total Size</span>
+<span class="font-headline-md text-headline-md text-on-surface mt-xs font-code-md">184 KB</span>
+</div>
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-md flex flex-col justify-center">
+<span class="font-label-caps text-label-caps text-outline uppercase">Conflicts</span>
+<span class="font-headline-md text-headline-md text-on-surface mt-xs font-code-md">0</span>
+</div>
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-md flex flex-col justify-center">
+<span class="font-label-caps text-label-caps text-outline uppercase">Risk Level</span>
+<div class="mt-xs inline-flex items-center gap-xs px-2 py-1 bg-tertiary/15 border border-tertiary rounded w-max">
+<span class="material-symbols-outlined text-[14px] text-tertiary">check_circle</span>
+<span class="font-code-sm text-code-sm text-tertiary">LOW</span>
+</div>
+</div>
+</div>
+<!-- File Tree Component -->
+<div class="bg-surface-container border border-outline-variant rounded-lg flex-1 min-h-[400px] flex flex-col">
+<div class="px-md py-sm border-b border-outline-variant flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-on-surface uppercase">Selected for Deletion</span>
+<div class="flex gap-xs">
+<button class="p-xs text-on-surface-variant hover:text-on-surface hover:bg-surface-variant rounded">
+<span class="material-symbols-outlined text-[18px]">unfold_less</span>
+</button>
+<button class="p-xs text-on-surface-variant hover:text-on-surface hover:bg-surface-variant rounded">
+<span class="material-symbols-outlined text-[18px]">filter_list</span>
+</button>
+</div>
+</div>
+<!-- Tree Content -->
+<div class="p-sm flex-1 overflow-y-auto font-code-md text-code-md text-on-surface-variant">
+<!-- Root Directory Item -->
+<div class="flex items-center gap-sm px-sm py-[6px] file-tree-item rounded cursor-pointer group">
+<span class="material-symbols-outlined text-[18px] text-outline group-hover:text-primary transition-colors">folder</span>
+<span>src/</span>
+</div>
+<!-- File Item -->
+<div class="flex items-center gap-sm pl-[32px] pr-sm py-[6px] file-tree-item rounded cursor-pointer">
+<span class="material-symbols-outlined text-[18px] text-outline">description</span>
+<span class="text-on-surface">oldAuth.ts</span>
+<span class="ml-auto text-outline text-code-sm">12 KB</span>
+</div>
+<!-- Another Root Directory -->
+<div class="flex items-center gap-sm px-sm py-[6px] mt-xs file-tree-item rounded cursor-pointer group">
+<span class="material-symbols-outlined text-[18px] text-outline group-hover:text-primary transition-colors">folder_open</span>
+<span>legacy/</span>
+</div>
+<!-- Active File Item -->
+<div class="flex items-center gap-sm pl-[32px] pr-sm py-[6px] file-tree-active cursor-pointer">
+<span class="material-symbols-outlined text-[18px] text-primary">description</span>
+<span class="text-primary">LoginOld.tsx</span>
+<span class="ml-auto text-outline text-code-sm">45 KB</span>
+</div>
+<!-- File Item -->
+<div class="flex items-center gap-sm pl-[32px] pr-sm py-[6px] file-tree-item rounded cursor-pointer">
+<span class="material-symbols-outlined text-[18px] text-outline">description</span>
+<span class="text-on-surface">auth-old.ts</span>
+<span class="ml-auto text-outline text-code-sm">127 KB</span>
+</div>
+<!-- More files mocked -->
+<div class="flex items-center gap-sm pl-[32px] pr-sm py-[6px] file-tree-item rounded cursor-pointer opacity-60">
+<span class="material-symbols-outlined text-[18px] text-outline">more_horiz</span>
+<span>9 more files...</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Actions & Impact -->
+<div class="flex flex-col gap-md">
+<!-- Impact Analysis -->
+<div class="bg-surface-container border border-outline-variant rounded-lg p-md">
+<div class="flex items-center gap-sm mb-md">
+<span class="material-symbols-outlined text-on-surface">analytics</span>
+<h3 class="font-headline-md text-headline-md text-on-surface">Impact Analysis</h3>
+</div>
+<ul class="space-y-sm font-body-sm text-body-sm">
+<li class="flex items-start gap-sm">
+<span class="material-symbols-outlined text-[18px] text-primary mt-[2px]">check</span>
+<span class="text-on-surface-variant">No active dependencies detected across the workspace.</span>
+</li>
+<li class="flex items-start gap-sm">
+<span class="material-symbols-outlined text-[18px] text-primary mt-[2px]">check</span>
+<span class="text-on-surface-variant">No protected files or core modules included in selection.</span>
+</li>
+<li class="flex items-start gap-sm">
+<span class="material-symbols-outlined text-[18px] text-primary mt-[2px]">check</span>
+<span class="text-on-surface-variant">No application entry points affected. Safe to proceed.</span>
+</li>
+</ul>
+</div>
+<!-- Warning Message -->
+<div class="bg-secondary-container/30 border border-outline-variant rounded-lg p-md flex items-start gap-sm">
+<span class="material-symbols-outlined text-tertiary">info</span>
+<div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+<strong class="text-on-surface font-semibold">Process Requires Review</strong><br/>
+                                Do not delete directly; create a branch for review. The system will automatically generate a pull request for the deletion bundle.
+                            </p>
+</div>
+</div>
+<!-- Footer Actions -->
+<div class="mt-auto bg-surface-container-highest border border-outline-variant rounded-lg p-md flex flex-col gap-sm">
+<button class="w-full bg-primary-container text-on-primary-container font-headline-md text-headline-md py-sm px-md rounded flex items-center justify-center gap-sm hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined text-[20px]">call_split</span>
+                            Create Cleanup Branch
+                        </button>
+<button class="w-full border border-outline-variant text-on-surface hover:bg-surface-variant font-headline-md text-headline-md py-sm px-md rounded transition-colors">
+                            Cancel
+                        </button>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>
+
+<!-- Review Cleanup -->
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Cleanup Complete - Orphic</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&amp;family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#29313a",
+                        "secondary-container": "#454950",
+                        "on-secondary-fixed": "#181c22",
+                        "outline-variant": "#494455",
+                        "tertiary-fixed": "#ffdbc7",
+                        "on-tertiary": "#512400",
+                        "primary": "#cdbdff",
+                        "on-tertiary-container": "#fff7f4",
+                        "surface": "#0b141c",
+                        "surface-container-high": "#222b33",
+                        "on-error-container": "#ffdad6",
+                        "on-primary-fixed": "#20005f",
+                        "surface-dim": "#0b141c",
+                        "outline": "#948ea1",
+                        "secondary-fixed-dim": "#c3c6cf",
+                        "tertiary-container": "#b55800",
+                        "surface-container-highest": "#2d363e",
+                        "primary-fixed": "#e8deff",
+                        "on-tertiary-fixed": "#311300",
+                        "on-primary-container": "#fcf6ff",
+                        "secondary": "#c3c6cf",
+                        "surface-variant": "#2d363e",
+                        "on-error": "#690005",
+                        "secondary-fixed": "#dfe2eb",
+                        "surface-bright": "#313a43",
+                        "tertiary": "#ffb688",
+                        "error": "#ffb4ab",
+                        "surface-tint": "#cdbdff",
+                        "inverse-primary": "#6833ea",
+                        "on-background": "#dae3ee",
+                        "on-surface": "#dae3ee",
+                        "background": "#0b141c",
+                        "surface-container-lowest": "#060f16",
+                        "on-primary-fixed-variant": "#4f00d0",
+                        "on-secondary": "#2d3137",
+                        "on-secondary-fixed-variant": "#43474e",
+                        "on-primary": "#370096",
+                        "on-surface-variant": "#cac3d8",
+                        "inverse-surface": "#dae3ee",
+                        "surface-container-low": "#141c24",
+                        "surface-container": "#182028",
+                        "on-tertiary-fixed-variant": "#733600",
+                        "error-container": "#93000a",
+                        "on-secondary-container": "#b5b8c1",
+                        "tertiary-fixed-dim": "#ffb688",
+                        "primary-container": "#7c4dff",
+                        "primary-fixed-dim": "#cdbdff",
+                        "success-container": "rgba(46, 125, 50, 0.15)",
+                        "success-outline": "#4caf50",
+                        "success-text": "#81c784"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "xl": "32px",
+                        "sidebar-width": "260px",
+                        "sm": "8px",
+                        "gutter": "16px",
+                        "xs": "4px",
+                        "base": "4px",
+                        "lg": "24px",
+                        "md": "16px"
+                    },
+                    "fontFamily": {
+                        "code-md": ["JetBrains Mono"],
+                        "code-sm": ["JetBrains Mono"],
+                        "headline-md": ["Geist"],
+                        "label-caps": ["Geist"],
+                        "body-sm": ["Geist"],
+                        "display": ["Geist"],
+                        "body-md": ["Geist"]
+                    },
+                    "fontSize": {
+                        "code-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "code-sm": ["11px", { "lineHeight": "16px", "fontWeight": "450" }],
+                        "headline-md": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "label-caps": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+                        "display": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Geist', sans-serif; background-color: #0D1117; color: #dae3ee; }
+        .bento-card {
+            background-color: #161B22;
+            border: 1px solid #30363D;
+            border-radius: 0.5rem;
+        }
+        .success-accent { color: #81c784; }
+        .success-bg { background-color: rgba(46, 125, 50, 0.15); border: 1px solid #4caf50; }
+    </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex items-center justify-center p-md">
+<!-- Canvas (Transaction Flow, Nav Suppressed) -->
+<main class="w-full max-w-3xl bento-card p-xl flex flex-col gap-lg shadow-[0_4px_24px_rgba(0,0,0,0.4)] relative overflow-hidden">
+<!-- Background subtle glow -->
+<div class="absolute -top-32 -right-32 w-96 h-96 bg-success-text opacity-[0.03] rounded-full blur-3xl pointer-events-none"></div>
+<!-- Header Section -->
+<header class="flex flex-col items-center text-center gap-md z-10">
+<div class="w-16 h-16 rounded-full success-bg flex items-center justify-center mb-sm">
+<span class="material-symbols-outlined text-4xl success-accent" data-icon="check_circle">check_circle</span>
+</div>
+<h1 class="font-display text-display text-on-surface">Cleanup Complete</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">The repository optimization process has finished successfully.</p>
+</header>
+<!-- Stats Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md z-10">
+<!-- Files Removed -->
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-md flex items-center gap-md">
+<div class="p-sm bg-surface-variant rounded-md flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="delete">delete</span>
+</div>
+<div>
+<div class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Files Removed</div>
+<div class="font-headline-md text-headline-md text-on-surface">12</div>
+</div>
+</div>
+<!-- Conflicts -->
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-md flex items-center gap-md">
+<div class="p-sm bg-surface-variant rounded-md flex items-center justify-center">
+<span class="material-symbols-outlined text-success-accent" data-icon="rule">rule</span>
+</div>
+<div>
+<div class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Conflicts Detected</div>
+<div class="font-headline-md text-headline-md text-on-surface flex items-center gap-xs">
+                        0 <span class="text-success-accent font-code-sm text-code-sm ml-sm px-xs py-[2px] success-bg rounded">CLEAN</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Details Section -->
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-md z-10 flex flex-col gap-sm">
+<div class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider mb-xs">Operation Details</div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-sm py-xs border-b border-outline-variant/50">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Target Branch</span>
+<span class="font-code-md text-code-md text-primary bg-primary/10 px-sm py-xs rounded border border-primary/20">orphic/cleanup-2026-08-14</span>
+</div>
+<div class="pt-sm flex flex-col gap-sm">
+<div class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider mb-xs">Validation Checklist</div>
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-[16px] success-accent" data-icon="check_circle">check_circle</span>
+<span class="font-body-sm text-body-sm text-on-surface">Dependency graph rebuilt</span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-[16px] success-accent" data-icon="check_circle">check_circle</span>
+<span class="font-body-sm text-body-sm text-on-surface">No broken references detected</span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-[16px] success-accent" data-icon="check_circle">check_circle</span>
+<span class="font-body-sm text-body-sm text-on-surface">Repository structure valid</span>
+</div>
+</div>
+</div>
+<!-- Action Buttons -->
+<footer class="flex flex-col sm:flex-row items-center justify-end gap-md mt-sm z-10">
+<button class="w-full sm:w-auto px-md py-sm rounded bg-transparent border border-outline-variant text-on-surface font-body-md text-body-md hover:bg-surface-variant transition-colors flex items-center justify-center gap-xs">
+<span class="material-symbols-outlined text-[18px]" data-icon="code">code</span>
+                View Changes
+            </button>
+<button class="w-full sm:w-auto px-md py-sm rounded bg-transparent border border-outline-variant text-on-surface font-body-md text-body-md hover:bg-surface-variant transition-colors flex items-center justify-center gap-xs">
+<span class="material-symbols-outlined text-[18px]" data-icon="account_tree">account_tree</span>
+                Open Dependency Graph
+            </button>
+<button class="w-full sm:w-auto px-md py-sm rounded bg-primary-container text-on-primary-container font-body-md text-body-md font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-xs">
+                Return to Dashboard
+            </button>
+</footer>
+</main>
+</body></html>

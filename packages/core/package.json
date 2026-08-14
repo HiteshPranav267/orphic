@@ -1,0 +1,17 @@
+{
+  "name": "@orphic/core",
+  "version": "0.1.0",
+  "description": "Deterministic repository intelligence engine for Orphic",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test dist/analyze.test.js dist/graph/graphBuilder.test.js dist/graph/resolver.test.js dist/scoring/scoringEngine.test.js"
+  },
+  "dependencies": {
+    "typescript": "^5.6.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.5"
+  }
+}

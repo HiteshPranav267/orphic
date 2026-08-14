@@ -1,0 +1,17 @@
+{
+  "name": "@orphic/cli",
+  "version": "0.1.0",
+  "bin": {
+    "orphic": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@orphic/core": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.5"
+  }
+}

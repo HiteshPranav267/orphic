@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+<title>Orphic</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+  <nav class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">O</div>
+      <div>
+        <div class="brand-title">Orphic</div>
+        <div class="brand-sub">Repository Intelligence</div>
+      </div>
+    </div>
+    <div class="nav">
+      <div class="nav-item active" data-view="dashboard">Dashboard</div>
+      <div class="nav-item" data-view="candidates">Candidates</div>
+    </div>
+    <div class="sidebar-footer">
+      <div id="sidebar-repo">No repository open</div>
+      <div id="sidebar-scanned">—</div>
+    </div>
+  </nav>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div>
+          <div class="repo-name" id="topbar-repo-name">No repository selected</div>
+          <div class="repo-path" id="topbar-repo-path"></div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="btn-open-folder">Open Repository</button>
+        <button class="btn btn-primary" id="btn-scan" disabled>Scan</button>
+      </div>
+    </header>
+
+    <div class="content" id="content">
+      <div class="empty-state">
+        <h2>No repository open</h2>
+        <p>Open a repository to analyze it for unused files, orphaned modules, deprecated code, and duplicates. Orphic never assumes "not imported" means "safe to delete."</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

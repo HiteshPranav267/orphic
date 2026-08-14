@@ -1,0 +1,48 @@
+{
+  "name": "@orphic/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Orphic — Find what your codebase forgot.",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "electron dist/main.js",
+    "dist:win": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "@orphic/core": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.5",
+    "electron": "^32.2.0",
+    "electron-builder": "^26.15.3"
+  },
+  "author": "Orphic",
+  "build": {
+    "compression": "maximum",
+    "appId": "dev.orphic.app",
+    "productName": "Orphic",
+    "electronVersion": "32.3.3",
+    "asar": true,
+    "files": [
+      "dist/**/*",
+      "renderer/**/*",
+      "node_modules/**/*"
+    ],
+    "win": {
+      "target": ["nsis", "portable"],
+      "icon": "renderer/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Orphic"
+    },
+    "directories": {
+      "output": "release"
+    }
+  }
+}
