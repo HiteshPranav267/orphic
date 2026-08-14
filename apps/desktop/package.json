@@ -7,7 +7,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "electron dist/main.js",
-    "dist:win": "electron-builder --win portable"
+    "dist:win": "electron-builder --win portable",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
   },
   "dependencies": {
     "@orphic/core": "*"
@@ -40,6 +42,16 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Orphic"
+    },
+    "mac": {
+      "target": ["zip", "dmg"],
+      "icon": "renderer/icon.png",
+      "category": "public.app-category.developer-tools"
+    },
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "icon": "renderer/icon.png",
+      "category": "Development"
     },
     "directories": {
       "output": "release"

@@ -1,0 +1,73 @@
+ORPHIC — Find what your codebase forgot.
+=========================================
+
+You don't need Node.js, npm, or any developer tools to use this app.
+Pick the file that matches your operating system:
+
+WINDOWS
+  "Orphic Setup x.x.x.exe"   <- Recommended
+      A normal installer. Double-click it, click through the wizard,
+      and Orphic will appear in your Start Menu and (optionally) on
+      your Desktop, just like any other app. To remove it later, use
+      "Add or Remove Programs" in Windows Settings.
+
+  "Orphic x.x.x.exe"
+      A portable version. Double-click to run it directly — nothing
+      gets installed, nothing is written outside the folder you keep
+      this file in. Good for USB drives or a quick one-off look.
+
+MACOS
+  "Orphic-x.x.x.dmg"
+      Open it and drag Orphic into your Applications folder, like
+      any other Mac app. To remove it later, drag it from Applications
+      to the Trash.
+
+  "Orphic-x.x.x-mac.zip"
+      A portable version. Unzip it and double-click Orphic.app to run
+      it directly — nothing is installed outside the folder you keep it in.
+
+LINUX
+  "Orphic-x.x.x.AppImage"
+      A portable version. Make it executable first
+      (chmod +x Orphic-x.x.x.AppImage), then double-click or run it
+      from a terminal — nothing gets installed.
+
+  "orphic_x.x.x_amd64.deb"
+      A normal installer for Debian/Ubuntu-based systems
+      (sudo apt install ./orphic_x.x.x_amd64.deb, or double-click in
+      a graphical package manager).
+
+FIRST-TIME USE
+---------------
+1. Open Orphic.
+2. Click "Open Repository" and pick a project folder on your computer.
+3. Click "Scan". Orphic reads the files on disk — nothing is uploaded
+   anywhere.
+4. Review the results: each flagged file shows WHY it was flagged and
+   how confident/risky a deletion would be.
+5. If you want to delete anything, select it and click "Create Cleanup
+   Branch & Delete". Orphic never deletes on your current branch — it
+   creates a brand-new Git branch first, so undoing is always just
+   switching back to your original branch.
+
+ONE THING TO KNOW
+-------------------
+Scanning and reviewing files works on any folder. The delete/cleanup
+feature specifically needs Git (https://git-scm.com/downloads) to be
+installed and the folder to already be a Git repository — that's what
+makes the "undo" safety net possible. If Git isn't installed, Orphic
+will tell you plainly instead of crashing.
+
+None of these builds are signed yet, so your OS will warn you the
+first time you run one:
+
+  Windows — a "Windows protected your PC" SmartScreen prompt.
+    Click "More info" -> "Run anyway" to proceed.
+
+  macOS — Gatekeeper will say the app "cannot be opened" or is from
+    an "unidentified developer". Right-click (or Control-click) the
+    app -> "Open" -> "Open" to bypass it once. If it still refuses,
+    run: xattr -cr /Applications/Orphic.app
+
+  Linux — most distros will run the AppImage once it's executable
+    (see above) with no extra warning.

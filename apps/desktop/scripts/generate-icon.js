@@ -135,3 +135,9 @@ const outDir = path.join(__dirname, "..", "renderer");
 fs.mkdirSync(outDir, { recursive: true });
 buildIco([16, 32, 48, 64, 128, 256], path.join(outDir, "icon.ico"));
 console.log("Wrote", path.join(outDir, "icon.ico"));
+
+// Single high-res PNG, used as-is on Linux (BrowserWindow/AppImage icon) and
+// as the source electron-builder auto-converts to .icns for macOS.
+const pngPath = path.join(outDir, "icon.png");
+fs.writeFileSync(pngPath, encodePNG(1024));
+console.log("Wrote", pngPath);

@@ -8,14 +8,19 @@ It is built on one rule: **"not imported" is never treated as "safe to delete."*
 
 ## Get the app (no build required)
 
-Download the latest release for Windows from the [Releases](../../releases) page. You'll find:
+Download the latest release for your platform from the [Releases](../../releases) page. You'll find:
 
-- **`Orphic Setup x.x.x.exe`** — a normal installer (Start Menu entry, optional Desktop shortcut, uninstaller). Recommended.
-- **`Orphic x.x.x.exe`** — a portable build that runs with no installation.
+- **Windows** — `Orphic Setup x.x.x.exe` (normal installer: Start Menu entry, optional Desktop shortcut, uninstaller — recommended) or `Orphic x.x.x.exe` (portable, no installation).
+- **macOS** — `Orphic-x.x.x.dmg` (drag-to-Applications installer) or `Orphic-x.x.x-mac.zip`.
+- **Linux** — `Orphic-x.x.x.AppImage` (portable, no installation) or `orphic_x.x.x_amd64.deb`.
 
 No Node.js, npm, or Git knowledge is required to use the app. Git is only needed on the machine if you want to use the **cleanup** feature (it's what makes "delete on a branch" and "undo" possible) — scanning and reviewing work without it.
 
-Windows SmartScreen may warn on first run because this build isn't code-signed yet — click **More info → Run anyway**.
+None of these builds are code-signed yet, so the OS will warn on first run:
+
+- **Windows** — SmartScreen: click **More info → Run anyway**.
+- **macOS** — Gatekeeper will say the app "cannot be opened"; right-click the app → **Open** → **Open** to bypass it once, or run `xattr -cr /Applications/Orphic.app` if it was quarantined.
+- **Linux** — AppImage may need the executable bit set first: `chmod +x Orphic-*.AppImage`.
 
 ## What it looks like
 
@@ -32,7 +37,8 @@ packages/core     — the analysis engine (scanner, AST-based import/reference
                      Node/TypeScript, no UI dependency.
 packages/cli       — `orphic scan/review/clean/restore`, built on core.
 apps/desktop       — the Electron desktop app (main + preload + renderer),
-                     built on core. Packaged into the Windows installer/exe.
+                     built on core. Packaged into installers for Windows,
+                     macOS, and Linux.
 test-corpus        — a fixture repository used by core's integration tests,
                      covering known false-positive traps (config files only
                      reachable via a build tool, dynamic imports, duplicates,
@@ -66,14 +72,29 @@ Run the desktop app in dev mode:
 npm run desktop
 ```
 
-Package the Windows installer + portable exe (run from PowerShell, not Git Bash — Git Bash's path handling breaks electron-builder's native binary spawn on Windows):
+Package installers with electron-builder:
 
 ```powershell
+# Windows installer + portable exe (run from PowerShell, not Git Bash — Git
+# Bash's path handling breaks electron-builder's native binary spawn on Windows)
 cd apps/desktop
 npx electron-builder --win nsis portable
 ```
 
-Output lands in `apps/desktop/release/`.
+```bash
+# macOS zip (dmg requires running on an actual macOS host — hdiutil isn't
+# available cross-platform, so `--mac dmg` will fail on Windows/Linux)
+cd apps/desktop
+npx electron-builder --mac zip
+
+# Linux AppImage + deb
+cd apps/desktop
+npx electron-builder --linux AppImage deb
+```
+
+Or from the repo root: `npm run dist:win`, `npm run dist:mac`, `npm run dist:linux`.
+
+Output lands in `apps/desktop/release/`. Electron-builder cross-compiles for Windows and Linux from any host, but macOS `.dmg` packaging (not the unsigned `.zip`) must run on macOS. None of these builds are signed or notarized — see the Gatekeeper/SmartScreen notes above.
 
 ## How scoring works
 

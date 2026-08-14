@@ -12,7 +12,9 @@
     "test": "npm run test --workspace=packages/core",
     "scan": "npm run build --workspace=packages/core --silent && node packages/cli/dist/index.js",
     "desktop": "npm run build --workspace=packages/core --silent && npm run build --workspace=apps/desktop --silent && electron apps/desktop/dist/main.js",
-    "dist:win": "npm run build && npm run dist:win --workspace=apps/desktop"
+    "dist:win": "npm run build && npm run dist:win --workspace=apps/desktop",
+    "dist:mac": "npm run build && npm run dist:mac --workspace=apps/desktop",
+    "dist:linux": "npm run build && npm run dist:linux --workspace=apps/desktop"
   },
   "devDependencies": {
     "typescript": "^5.6.3"

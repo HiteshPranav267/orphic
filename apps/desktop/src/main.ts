@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, dialog } from "electron";
+import { app, BrowserWindow, ipcMain, dialog, nativeImage } from "electron";
 import * as path from "node:path";
 import * as fs from "node:fs";
 import {
@@ -33,6 +33,17 @@ function loadPersistedResult(repoRoot: string): AnalysisResult | null {
   }
 }
 
+// Windows expects a .ico for the window/taskbar icon; Linux window managers
+// expect a raster image (.png). macOS ignores BrowserWindow's `icon` option
+// entirely — its app/dock icon comes from the app bundle (or app.dock.setIcon
+// below, for running unpackaged during development).
+function windowIconPath(): string | undefined {
+  const renderer = path.join(__dirname, "..", "renderer");
+  if (process.platform === "win32") return path.join(renderer, "icon.ico");
+  if (process.platform === "linux") return path.join(renderer, "icon.png");
+  return undefined;
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1440,
@@ -41,7 +52,7 @@ function createWindow() {
     minHeight: 640,
     backgroundColor: "#0b141c",
     autoHideMenuBar: true,
-    icon: path.join(__dirname, "..", "renderer", "icon.ico"),
+    icon: windowIconPath(),
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -54,6 +65,13 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  if (process.platform === "darwin" && !app.isPackaged) {
+    const icon = nativeImage.createFromPath(
+      path.join(__dirname, "..", "renderer", "icon.png")
+    );
+    if (!icon.isEmpty()) app.dock?.setIcon(icon);
+  }
+
   createWindow();
 
   app.on("activate", () => {
